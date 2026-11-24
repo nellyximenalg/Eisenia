@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "33727551686",
+    "project_id": "eisenia-cb6c8",
+    "storage_bucket": "eisenia-cb6c8.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:33727551686:android:a6af2a5aa418d0250f9fc7",
+        "android_client_info": {
+          "package_name": "com.example.eisenia"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "33727551686-f1krcasd0o8pe102h3mlnv07f4gtbb19.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.eisenia",
+            "certificate_hash": "5e495389ecc28c08db7431ed74bc4a56e5ed40d1"
+          }
+        },
+        {
+          "client_id": "33727551686-4qempq4035fd38fiu1c3r0ibr5vukoqe.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBVjJy3JqdUngknTxVTXaND-Z-7-zQ8X0w"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "33727551686-4qempq4035fd38fiu1c3r0ibr5vukoqe.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
