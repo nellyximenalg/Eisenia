@@ -1,15 +1,24 @@
 package com.example.eisenia.ui.screens
 
+import android.content.pm.ActivityInfo
+import android.content.res.Configuration
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.automirrored.filled.Send
@@ -25,6 +34,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -825,63 +836,293 @@ private fun ThresholdRow(
 @Composable
 fun AchievementsScreen(onBack: () -> Unit) {
     var tab by rememberSaveable { mutableIntStateOf(0) }   // 0 = Obtenidos, 1 = Por lograr
+    val context = LocalContext.current
+    val activity = remember(context) { context.requireFragmentActivity() }
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val list = if (tab == 0) AchievementStore.unlocked else AchievementStore.pending
+
+    // Al salir de la pantalla se libera la orientación (no al girar el celular)
+    DisposableEffect(activity) {
+        onDispose {
+            if (activity != null && !activity.isChangingConfigurations) {
+                activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            }
+        }
+    }
+
+    val toPortrait: () -> Unit = {
+        activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+    }
+    BackHandler(enabled = isLandscape) { toPortrait() }
+
+    if (isLandscape) {
+        AchievementsLandscape(tab, onTab = { tab = it }, onBack = toPortrait)
+    } else {
+        PfScaffold(stringResource(R.string.pf_achievements), onBack) {
+            Spacer(Modifier.height(8.dp))
+            AchievementBanner()
+            Spacer(Modifier.height(16.dp))
+            AchievementSummary()
+            Spacer(Modifier.height(12.dp))
+            com.example.eisenia.ui.components.OutlineButton(
+                text = stringResource(R.string.logro_land_button),
+                onClick = {
+                    activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                },
+                leadingIcon = Icons.Filled.ScreenRotation
+            )
+            Spacer(Modifier.height(16.dp))
+            AchievementTabs(tab) { tab = it }
+            Spacer(Modifier.height(16.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                list.forEach { AchievementCard(it) }
+            }
+            Spacer(Modifier.height(24.dp))
+        }
+    }
+}
+
+// ───────────── Logros en horizontal: tablero de progreso ─────────────
+
+@Composable
+private fun AchievementsLandscape(tab: Int, onTab: (Int) -> Unit, onBack: () -> Unit) {
+    val all = AchievementStore.all
     val unlocked = AchievementStore.unlocked
     val pending = AchievementStore.pending
-    val total = AchievementStore.all.size
-
-    PfScaffold(stringResource(R.string.pf_achievements), onBack) {
-        Spacer(Modifier.height(8.dp))
-        Image(
-            painter = painterResource(R.drawable.logros_banner), contentDescription = null,
-            contentScale = ContentScale.FillWidth,          // se ve completa, sin recortar
-            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
-        )
-        Spacer(Modifier.height(16.dp))
-
-        // Resumen
-        Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
-                .background(Brush.linearGradient(listOf(EiseniaGreen, EiseniaGreenDark))).padding(20.dp)
-        ) {
-            Text(stringResource(R.string.pf_points_earned), fontSize = 11.sp, color = Color.White.copy(alpha = 0.7f))
-            Text("${AchievementStore.ecoPoints}", fontSize = 32.sp, fontWeight = FontWeight.Bold, color = Color.White)
-            Spacer(Modifier.height(10.dp))
-            LinearProgressIndicator(
-                progress = { unlocked.size.toFloat() / total },
-                modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape),
-                color = Color.White, trackColor = Color.White.copy(alpha = 0.25f)
-            )
-            Spacer(Modifier.height(6.dp))
-            Text(stringResource(R.string.pf_achievements_count, unlocked.size, total), fontSize = 12.sp, color = Color.White.copy(alpha = 0.85f))
+    val list = if (tab == 0) unlocked else pending
+    val fraction = if (all.isEmpty()) 0f else unlocked.size.toFloat() / all.size
+    val percent = (fraction * 100).toInt()
+    val pointsLeft = pending.sumOf { it.points }
+    val next = pending.maxByOrNull { it.fraction }   // el que está más cerca de completarse
+    val level = stringResource(
+        when {
+            percent >= 100 -> R.string.logro_level_4
+            percent >= 60 -> R.string.logro_level_3
+            percent >= 25 -> R.string.logro_level_2
+            else -> R.string.logro_level_1
         }
-        Spacer(Modifier.height(16.dp))
+    )
 
-        // Selector Obtenidos / Por lograr
-        Row(
-            Modifier.fillMaxWidth().clip(CircleShape).background(EiseniaField).padding(4.dp)
+    Row(
+        Modifier.fillMaxSize().background(EiseniaBg).safeDrawingPadding().padding(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        // Panel izquierdo: nivel y avance general
+        Column(
+            Modifier.width(210.dp).fillMaxHeight().clip(RoundedCornerShape(24.dp))
+                .background(Brush.verticalGradient(listOf(EiseniaGreen, EiseniaGreenDark)))
+                .verticalScroll(rememberScrollState()).padding(14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            listOf(stringResource(R.string.pf_tab_earned, unlocked.size), stringResource(R.string.pf_tab_pending, pending.size)).forEachIndexed { i, label ->
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onBack) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = Color.White)
+                }
+                Text(stringResource(R.string.pf_achievements), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White)
+            }
+            Spacer(Modifier.height(8.dp))
+            Box(Modifier.size(118.dp), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(
+                    progress = { fraction }, modifier = Modifier.fillMaxSize(),
+                    color = Color.White, trackColor = Color.White.copy(alpha = 0.2f), strokeWidth = 10.dp
+                )
+                Text("$percent%", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+            }
+            Spacer(Modifier.height(10.dp))
+            Text(level, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color.White, textAlign = TextAlign.Center)
+            Text(
+                stringResource(R.string.pf_achievements_count, unlocked.size, all.size),
+                fontSize = 12.sp, color = Color.White.copy(alpha = 0.8f)
+            )
+            Spacer(Modifier.height(12.dp))
+            AchievementBanner()
+        }
+
+        // Lado derecho: todo el detalle (se desliza)
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(220.dp),
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    AchievementStat(Icons.Filled.EmojiEvents, "${unlocked.size}", stringResource(R.string.logro_stat_done), Modifier.weight(1f))
+                    AchievementStat(Icons.Filled.Flag, "${pending.size}", stringResource(R.string.logro_stat_pending), Modifier.weight(1f))
+                    AchievementStat(Icons.Filled.Star, "${AchievementStore.ecoPoints}", stringResource(R.string.logro_stat_points), Modifier.weight(1f))
+                    AchievementStat(Icons.Filled.CardGiftcard, "+$pointsLeft", stringResource(R.string.logro_stat_left), Modifier.weight(1f))
+                }
+            }
+            if (next != null) {
+                item(span = { GridItemSpan(maxLineSpan) }) { NextAchievement(next) }
+            }
+            item(span = { GridItemSpan(maxLineSpan) }) { AchievementPath(all) }
+            item(span = { GridItemSpan(maxLineSpan) }) { AchievementTabs(tab, onTab) }
+            items(list) { AchievementDetailCard(it) }
+        }
+    }
+}
+
+@Composable
+private fun AchievementStat(icon: ImageVector, value: String, label: String, modifier: Modifier = Modifier) {
+    Column(
+        modifier.clip(RoundedCornerShape(18.dp)).background(EiseniaSurface).padding(10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Icon(icon, null, tint = EiseniaSalmon, modifier = Modifier.size(20.dp))
+        Text(value, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = EiseniaGreen)
+        Text(label, fontSize = 10.sp, color = EiseniaGray, textAlign = TextAlign.Center)
+    }
+}
+
+@Composable
+private fun NextAchievement(a: Achievement) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(EiseniaGreenLight).padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(Modifier.size(52.dp).clip(CircleShape).background(EiseniaSurface), contentAlignment = Alignment.Center) {
+            Icon(a.icon, null, tint = EiseniaGreen, modifier = Modifier.size(28.dp))
+        }
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.logro_next), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = EiseniaGreen)
+            Text(stringResource(a.titleRes), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
+            Text(stringResource(a.descRes), fontSize = 12.sp, color = EiseniaGray)
+            Spacer(Modifier.height(6.dp))
+            LinearProgressIndicator(
+                progress = { a.fraction },
+                modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape),
+                color = EiseniaSalmon, trackColor = EiseniaSurface
+            )
+        }
+        Spacer(Modifier.width(14.dp))
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("+${a.points}", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = EiseniaGreen)
+            Text(stringResource(R.string.pf_pts), fontSize = 10.sp, color = EiseniaGray)
+        }
+    }
+}
+
+// Todas las medallas en fila: de un vistazo se ve cuáles faltan
+@Composable
+private fun AchievementPath(all: List<Achievement>) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(EiseniaSurface).padding(14.dp)) {
+        Text(stringResource(R.string.logro_path), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
+        Spacer(Modifier.height(10.dp))
+        Row(
+            Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            all.forEach { a ->
                 Box(
-                    Modifier.weight(1f).clip(CircleShape)
-                        .background(if (tab == i) EiseniaSurface else Color.Transparent)
-                        .clickable { tab = i }.padding(vertical = 10.dp),
+                    Modifier.size(44.dp).clip(CircleShape).background(if (a.unlocked) EiseniaGreen else EiseniaField),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        label, fontSize = 13.sp,
-                        fontWeight = if (tab == i) FontWeight.Bold else FontWeight.Normal,
-                        color = if (tab == i) EiseniaGreen else EiseniaGray
+                    Icon(
+                        a.icon, stringResource(a.titleRes),
+                        tint = if (a.unlocked) Color.White else EiseniaGray.copy(alpha = 0.5f),
+                        modifier = Modifier.size(22.dp)
                     )
                 }
             }
         }
-        Spacer(Modifier.height(16.dp))
+    }
+}
 
-        val list = if (tab == 0) unlocked else pending
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            list.forEach { AchievementCard(it) }
+@Composable
+private fun AchievementDetailCard(a: Achievement) {
+    val done = a.unlocked
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(EiseniaSurface).padding(14.dp)) {
+        AchievementCardHeader(a)
+        Spacer(Modifier.height(8.dp))
+        Text(stringResource(a.descRes), fontSize = 12.sp, color = EiseniaGray, minLines = 2)
+        Spacer(Modifier.height(8.dp))
+        LinearProgressIndicator(
+            progress = { if (done) 1f else a.fraction },
+            modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape),
+            color = if (done) EiseniaGreen else EiseniaSalmon, trackColor = EiseniaField
+        )
+        Spacer(Modifier.height(6.dp))
+        Text(
+            if (done) stringResource(R.string.logro_completed)
+            else stringResource(R.string.logro_remaining, a.progress, a.goal, (a.goal - a.progress).coerceAtLeast(0)),
+            fontSize = 11.sp, fontWeight = FontWeight.Medium, color = if (done) EiseniaGreen else EiseniaGray
+        )
+    }
+}
+
+@Composable
+private fun AchievementCardHeader(a: Achievement) {
+    val done = a.unlocked
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            Modifier.size(40.dp).clip(CircleShape).background(if (done) EiseniaGreenLight else EiseniaField),
+            contentAlignment = Alignment.Center
+        ) { Icon(if (done) a.icon else Icons.Filled.Lock, null, tint = if (done) EiseniaGreen else EiseniaGray) }
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(a.titleRes), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
+            Text("+${a.points} " + stringResource(R.string.pf_pts), fontSize = 11.sp, color = EiseniaGray)
         }
-        Spacer(Modifier.height(24.dp))
+        Text(
+            "${if (done) 100 else (a.fraction * 100).toInt()}%",
+            fontSize = 16.sp, fontWeight = FontWeight.Bold, color = if (done) EiseniaGreen else EiseniaSalmon
+        )
+    }
+}
+
+@Composable
+private fun AchievementBanner() {
+    Image(
+        painter = painterResource(R.drawable.logros_banner), contentDescription = null,
+        contentScale = ContentScale.FillWidth,          // se ve completa, sin recortar
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
+    )
+}
+
+@Composable
+private fun AchievementSummary() {
+    val unlocked = AchievementStore.unlocked.size
+    val total = AchievementStore.all.size
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
+            .background(Brush.linearGradient(listOf(EiseniaGreen, EiseniaGreenDark))).padding(20.dp)
+    ) {
+        Text(stringResource(R.string.pf_points_earned), fontSize = 11.sp, color = Color.White.copy(alpha = 0.7f))
+        Text("${AchievementStore.ecoPoints}", fontSize = 32.sp, fontWeight = FontWeight.Bold, color = Color.White)
+        Spacer(Modifier.height(10.dp))
+        LinearProgressIndicator(
+            progress = { unlocked.toFloat() / total },
+            modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape),
+            color = Color.White, trackColor = Color.White.copy(alpha = 0.25f)
+        )
+        Spacer(Modifier.height(6.dp))
+        Text(stringResource(R.string.pf_achievements_count, unlocked, total), fontSize = 12.sp, color = Color.White.copy(alpha = 0.85f))
+    }
+}
+
+@Composable
+private fun AchievementTabs(tab: Int, onSelect: (Int) -> Unit) {
+    val labels = listOf(
+        stringResource(R.string.pf_tab_earned, AchievementStore.unlocked.size),
+        stringResource(R.string.pf_tab_pending, AchievementStore.pending.size)
+    )
+    Row(Modifier.fillMaxWidth().clip(CircleShape).background(EiseniaField).padding(4.dp)) {
+        labels.forEachIndexed { i, label ->
+            Box(
+                Modifier.weight(1f).clip(CircleShape)
+                    .background(if (tab == i) EiseniaSurface else Color.Transparent)
+                    .clickable { onSelect(i) }.padding(vertical = 10.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    label, fontSize = 13.sp,
+                    fontWeight = if (tab == i) FontWeight.Bold else FontWeight.Normal,
+                    color = if (tab == i) EiseniaGreen else EiseniaGray
+                )
+            }
+        }
     }
 }
 

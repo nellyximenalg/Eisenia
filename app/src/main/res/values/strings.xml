@@ -302,4 +302,17 @@
     <string name="nt_open_settings">Activar notificaciones</string>
     <string name="nt_denied">Para recibir alertas debes permitir las notificaciones de Eisenia en los ajustes del teléfono.</string>
     <string name="nt_email_soon">Próximamente</string>
+    <string name="logro_land_button">Gira y descubre tu progreso a detalle</string>
+    <string name="logro_level_1">Semilla curiosa</string>
+    <string name="logro_level_2">Brote en crecimiento</string>
+    <string name="logro_level_3">Guardián de la composta</string>
+    <string name="logro_level_4">Leyenda lombricera</string>
+    <string name="logro_stat_done">Conseguidos</string>
+    <string name="logro_stat_pending">Retos activos</string>
+    <string name="logro_stat_points">Eco-puntos</string>
+    <string name="logro_stat_left">Puntos por ganar</string>
+    <string name="logro_next">TU SIGUIENTE META</string>
+    <string name="logro_path">Tu camino de logros</string>
+    <string name="logro_completed">¡Completado!</string>
+    <string name="logro_remaining">%1$d de %2$d · faltan %3$d</string>
 </resources>

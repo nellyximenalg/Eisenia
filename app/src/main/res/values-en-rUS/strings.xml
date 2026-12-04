@@ -302,4 +302,17 @@
     <string name="nt_open_settings">Turn on notifications</string>
     <string name="nt_denied">To receive alerts you need to allow Eisenia notifications in the phone settings.</string>
     <string name="nt_email_soon">Coming soon</string>
+    <string name="logro_land_button">Rotate to explore your progress</string>
+    <string name="logro_level_1">Curious seed</string>
+    <string name="logro_level_2">Growing sprout</string>
+    <string name="logro_level_3">Compost guardian</string>
+    <string name="logro_level_4">Worm legend</string>
+    <string name="logro_stat_done">Earned</string>
+    <string name="logro_stat_pending">Active challenges</string>
+    <string name="logro_stat_points">Eco-points</string>
+    <string name="logro_stat_left">Points to earn</string>
+    <string name="logro_next">YOUR NEXT GOAL</string>
+    <string name="logro_path">Your achievement path</string>
+    <string name="logro_completed">Completed!</string>
+    <string name="logro_remaining">%1$d of %2$d · %3$d to go</string>
 </resources>
