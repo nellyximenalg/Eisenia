@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -44,12 +45,12 @@ fun OnboardingScreen(onStart: () -> Unit) {
     ) {
         Image(
             painter = painterResource(R.drawable.logo_eisenia),
-            contentDescription = "Logo",
+            contentDescription = stringResource(R.string.ld_logo_desc),
             modifier = Modifier.size(72.dp).clip(RoundedCornerShape(20.dp))
         )
         Spacer(Modifier.height(8.dp))
-        Text("Bienvenido a tu", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = EiseniaGreenDark)
-        Text("compostero digital", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = EiseniaGreen)
+        Text(stringResource(R.string.ob_welcome_1), fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = EiseniaGreenDark)
+        Text(stringResource(R.string.ob_welcome_2), fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = EiseniaGreen)
         Spacer(Modifier.height(16.dp))
 
         Image(
@@ -60,7 +61,7 @@ fun OnboardingScreen(onStart: () -> Unit) {
         )
         Spacer(Modifier.height(16.dp))
         Text(
-            "Transforma tus residuos orgánicos en vida. Gestiona, monitorea y aprende el arte del compostaje de la manera más inteligente y sostenible desde tu móvil.",
+            stringResource(R.string.ob_intro),
             textAlign = TextAlign.Center, color = EiseniaGray, fontSize = 15.sp
         )
         Spacer(Modifier.height(20.dp))
@@ -68,11 +69,11 @@ fun OnboardingScreen(onStart: () -> Unit) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             FeatureCard(
                 R.drawable.onboarding_temperatura, Icons.Filled.Thermostat,
-                "Monitoreo de temperatura", Modifier.weight(1f)
+                stringResource(R.string.ob_temp), Modifier.weight(1f)
             )
             FeatureCard(
                 R.drawable.onboarding_humedad, Icons.Filled.WaterDrop,
-                "Monitoreo de humedad", Modifier.weight(1f)
+                stringResource(R.string.ob_humidity), Modifier.weight(1f)
             )
         }
         Spacer(Modifier.height(12.dp))
@@ -93,7 +94,7 @@ fun OnboardingScreen(onStart: () -> Unit) {
             Spacer(Modifier.width(12.dp))
             Icon(Icons.AutoMirrored.Filled.TrendingUp, null, tint = EiseniaGreen)
             Spacer(Modifier.width(8.dp))
-            Text("Seguimiento del progreso", color = EiseniaGreen, fontWeight = FontWeight.Medium)
+            Text(stringResource(R.string.ob_progress), color = EiseniaGreen, fontWeight = FontWeight.Medium)
         }
 
         Spacer(Modifier.height(16.dp))
@@ -103,12 +104,12 @@ fun OnboardingScreen(onStart: () -> Unit) {
                 onCheckedChange = { dontShowAgain = it },
                 colors = CheckboxDefaults.colors(checkedColor = EiseniaGreen, checkmarkColor = androidx.compose.ui.graphics.Color.White, uncheckedColor = EiseniaGray)
             )
-            Text("No volver a mostrar esta pantalla", fontSize = 14.sp, color = EiseniaGray)
+            Text(stringResource(R.string.ob_dont_show), fontSize = 14.sp, color = EiseniaGray)
         }
         Spacer(Modifier.height(8.dp))
-        PrimaryButton("Comenzar", onClick = onStart, trailingIcon = Icons.AutoMirrored.Filled.ArrowForwardIos)
+        PrimaryButton(stringResource(R.string.ob_start), onClick = onStart, trailingIcon = Icons.AutoMirrored.Filled.ArrowForwardIos)
         Spacer(Modifier.height(12.dp))
-        Text("TÉRMINOS Y CONDICIONES", fontSize = 11.sp, color = EiseniaGray, fontWeight = FontWeight.Medium)
+        Text(stringResource(R.string.ld_terms), fontSize = 11.sp, color = EiseniaGray, fontWeight = FontWeight.Medium)
     }
 }
 

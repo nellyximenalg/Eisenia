@@ -1,12 +1,42 @@
 package com.example.eisenia.ui.screens
 
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.ui.res.stringResource
+import com.example.eisenia.R
+import androidx.compose.runtime.Composable
+import androidx.annotation.StringRes
 
-enum class CommunitySection(val label: String, val categories: List<String>) {
-    CHAT("Chat", listOf("Éxitos", "Dudas", "Soporte Técnico")),
-    SABER("Saber", listOf("Aporte", "Guía", "Tips")),
-    TRUEQUE("Trueque", listOf("Ofrezco", "Busco", "Regalo"))
+// Las categorías (categories) son la clave con la que se filtran las publicaciones: no las traduzcas aquí.
+// Su texto traducido sale de categoryRes() al mostrarlas en pantalla.
+enum class CommunitySection(@StringRes val labelRes: Int, val categories: List<String>) {
+    CHAT(R.string.cm_sec_chat, listOf("Éxitos", "Dudas", "Soporte Técnico")),
+    SABER(R.string.cm_sec_learn, listOf("Aporte", "Guía", "Tips")),
+    TRUEQUE(R.string.cm_sec_swap, listOf("Ofrezco", "Busco", "Regalo"))
 }
+
+@StringRes
+fun categoryRes(category: String): Int? = when (category) {
+    "Éxitos" -> R.string.cm_cat_wins
+    "Dudas" -> R.string.cm_cat_doubts
+    "Soporte Técnico" -> R.string.cm_cat_support
+    "Aporte" -> R.string.cm_cat_contrib
+    "Guía" -> R.string.cm_cat_guide
+    "Tips" -> R.string.cm_cat_tips
+    "Ofrezco" -> R.string.cm_cat_offer
+    "Busco" -> R.string.cm_cat_seek
+    "Regalo" -> R.string.cm_cat_gift
+    else -> null
+}
+
+@Composable
+fun categoryLabel(category: String): String = categoryRes(category)?.let { stringResource(it) } ?: category
+
+// Lo que escribe la app por el usuario ("tú", "ahora") se guarda como clave y se traduce al mostrarse.
+@Composable
+fun displayAuthor(author: String): String = if (author == "tú") stringResource(R.string.cm_you) else author
+
+@Composable
+fun displayWhen(label: String): String = if (label == "ahora") stringResource(R.string.cm_now) else label
 
 data class CommunityPost(
     val id: String,

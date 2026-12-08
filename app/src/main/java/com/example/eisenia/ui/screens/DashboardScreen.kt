@@ -37,6 +37,8 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.eisenia.ui.components.EiseniaBottomBar
+import androidx.compose.ui.res.stringResource
+import com.example.eisenia.R
 import com.example.eisenia.ui.theme.*
 import kotlin.math.roundToInt
 
@@ -60,17 +62,18 @@ fun DashboardScreen(
     // Si acabas de crear una composta: nos deslizamos a ella y avisamos
     val snackbarHost = remember { androidx.compose.material3.SnackbarHostState() }
     val createdId = CompostStore.justCreatedId
+    val createdMsg = stringResource(R.string.ds_created)
     LaunchedEffect(createdId) {
         if (createdId != null) {
             val index = compostas.indexOfFirst { it.id == createdId }
             if (index >= 0) pagerState.animateScrollToPage(index)
-            snackbarHost.showSnackbar("¡Composta creada! Toca \"Empezar guía\" para comenzar.")
+            snackbarHost.showSnackbar(createdMsg)
             CompostStore.consumeCreated()
         }
     }
 
     // Tareas marcadas por el usuario (se guardan en el teléfono)
-    fun isDone(task: Task) = AlertStore.isTaskDone(current.id, task.title, task.done)
+    fun isDone(task: Task) = AlertStore.isTaskDone(current.id, task.key, task.done)
     val pending = current.tasks.count { !isDone(it) }
 
     Scaffold(
@@ -81,7 +84,7 @@ fun DashboardScreen(
             FloatingActionButton(
                 onClick = onNewBatch,
                 containerColor = EiseniaGreen, contentColor = Color.White, shape = CircleShape
-            ) { Icon(Icons.Filled.Add, "Agregar") }
+            ) { Icon(Icons.Filled.Add, stringResource(R.string.ds_add)) }
         }
     ) { padding ->
         Column(
@@ -96,7 +99,7 @@ fun DashboardScreen(
                 horizontalArrangement = Arrangement.End
             ) {
                 Text(
-                    "Comunidad", color = EiseniaGreen, fontSize = 13.sp, fontWeight = FontWeight.Medium,
+                    stringResource(R.string.ds_community), color = EiseniaGreen, fontSize = 13.sp, fontWeight = FontWeight.Medium,
                     textDecoration = TextDecoration.Underline,
                     modifier = Modifier                                   // <-- NUEVO: ahora se puede tocar
                         .clip(RoundedCornerShape(8.dp))
@@ -104,8 +107,8 @@ fun DashboardScreen(
                         .padding(horizontal = 4.dp, vertical = 8.dp)
                 )
             }
-            Text("¡Hola de nuevo!", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = EiseniaBrown)
-            Text("Tu composta va por buen camino.", color = EiseniaGray, fontSize = 14.sp)
+            Text(stringResource(R.string.ds_hello_again), fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = EiseniaBrown)
+            Text(stringResource(R.string.ds_on_track), color = EiseniaGray, fontSize = 14.sp)
             Spacer(Modifier.height(16.dp))
 
             // Compostas deslizables
@@ -147,7 +150,7 @@ fun DashboardScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Estado de Sensores", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
+                Text(stringResource(R.string.ds_sensors), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
                 // Abre Monitoreo en Tiempo Real de la composta seleccionada
                 Row(
                     modifier = Modifier
@@ -156,24 +159,24 @@ fun DashboardScreen(
                         .padding(4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Ver gráficas", fontSize = 13.sp, color = EiseniaGray)
+                    Text(stringResource(R.string.ds_view_charts), fontSize = 13.sp, color = EiseniaGray)
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = EiseniaGray)
                 }
             }
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 SensorCard(
-                    Icons.Filled.Thermostat, Color(0xFFD9534F), "temperatura",
+                    Icons.Filled.Thermostat, Color(0xFFD9534F), stringResource(R.string.sensor_temp),
                     current.temp.roundToInt().toString(), "°C",
-                    if (current.tempOk) "ÓPTIMO" else "REVISAR",
+                    stringResource(if (current.tempOk) R.string.ds_optimal else R.string.ds_check),
                     if (current.tempOk) EiseniaGreen else EiseniaSalmon,
                     Modifier.weight(1f),
                     onClick = { onOpenMonitor(current.id) }
                 )
                 SensorCard(
-                    Icons.Filled.WaterDrop, Color(0xFF3B82F6), "humedad",
+                    Icons.Filled.WaterDrop, Color(0xFF3B82F6), stringResource(R.string.sensor_humidity),
                     current.humidity.toString(), "%",
-                    if (current.humidityOk) "ÓPTIMO" else "REVISAR",
+                    stringResource(if (current.humidityOk) R.string.ds_optimal else R.string.ds_check),
                     if (current.humidityOk) EiseniaGreen else EiseniaSalmon,
                     Modifier.weight(1f),
                     onClick = { onOpenMonitor(current.id) }
@@ -190,9 +193,9 @@ fun DashboardScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.CalendarMonth, null, tint = EiseniaGreen)
                     Spacer(Modifier.width(8.dp))
-                    Text("Tareas Pendientes", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
+                    Text(stringResource(R.string.ds_tasks_title), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
                 }
-                Text("$pending hoy", color = EiseniaSalmon, fontSize = 13.sp)
+                Text(stringResource(R.string.ds_pending_today, pending), color = EiseniaSalmon, fontSize = 13.sp)
             }
             Spacer(Modifier.height(12.dp))
             current.tasks.forEach { task ->
@@ -207,7 +210,7 @@ fun DashboardScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     IconButton(
-                        onClick = { AlertStore.setTaskDone(current.id, task.title, !done) },
+                        onClick = { AlertStore.setTaskDone(current.id, task.key, !done) },
                         modifier = Modifier.size(28.dp)
                     ) {
                         Icon(
@@ -217,7 +220,7 @@ fun DashboardScreen(
                     }
                     Spacer(Modifier.width(12.dp))
                     Text(
-                        task.title, fontSize = 15.sp,
+                        stringResource(task.titleRes), fontSize = 15.sp,
                         color = if (done) EiseniaGray else EiseniaBrown,
                         textDecoration = if (done) TextDecoration.LineThrough else null
                     )
@@ -256,8 +259,8 @@ private fun CompostaCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Chip("Fase: ${composta.phase}", EiseniaGreen, Color.White)
-                Chip("${composta.completedPercent}% Completado", EiseniaSurface, EiseniaGreen)
+                Chip(stringResource(R.string.ds_phase, stringResource(composta.phaseRes)), EiseniaGreen, Color.White)
+                Chip(stringResource(R.string.ds_completed, composta.completedPercent), EiseniaSurface, EiseniaGreen)
                 // Acceso directo a las recomendaciones de uso de este tipo de composta
                 Row(
                     modifier = Modifier
@@ -270,7 +273,7 @@ private fun CompostaCard(
                 ) {
                     Icon(Icons.Filled.Lightbulb, null, tint = EiseniaGreen, modifier = Modifier.size(14.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Recomendaciones", fontSize = 11.sp, color = EiseniaGreen, fontWeight = FontWeight.Medium)
+                    Text(stringResource(R.string.ds_recommendations), fontSize = 11.sp, color = EiseniaGreen, fontWeight = FontWeight.Medium)
                 }
             }
             Spacer(Modifier.height(10.dp))
@@ -281,14 +284,14 @@ private fun CompostaCard(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(composta.name, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = EiseniaGreenDark)
-                    Text(composta.startedLabel, fontSize = 13.sp, color = EiseniaGray)
+                    Text(composta.startedLabel(), fontSize = 13.sp, color = EiseniaGray)
                 }
                 Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = EiseniaGreenDark)
             }
             Spacer(Modifier.height(10.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("Progreso de Maduración", fontSize = 12.sp, color = EiseniaGreenDark)
-                Text(composta.dayLabel, fontSize = 12.sp, color = EiseniaGreenDark, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.ds_maturity), fontSize = 12.sp, color = EiseniaGreenDark)
+                Text(stringResource(R.string.cd_day_label, composta.dayNumber, composta.totalDays), fontSize = 12.sp, color = EiseniaGreenDark, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.height(6.dp))
             LinearProgressIndicator(
@@ -314,9 +317,9 @@ private fun CompostaCard(
                 Spacer(Modifier.width(8.dp))
                 Text(
                     when {
-                        doneSteps >= totalSteps -> "Repasar la guía paso a paso"
-                        doneSteps == 0 -> "Empezar guía · Paso 1 de $totalSteps"
-                        else -> "Continuar guía · $doneSteps de $totalSteps pasos listos"
+                        doneSteps >= totalSteps -> stringResource(R.string.guide_review)
+                        doneSteps == 0 -> stringResource(R.string.guide_start, totalSteps)
+                        else -> stringResource(R.string.ds_guide_continue, doneSteps, totalSteps)
                     },
                     fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White,
                     modifier = Modifier.weight(1f)
@@ -381,7 +384,7 @@ private fun EmptyDashboard(onNewBatch: () -> Unit, onOpenCommunity: () -> Unit) 
         ) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 Text(
-                    "Comunidad", color = EiseniaGreen, fontSize = 13.sp, fontWeight = FontWeight.Medium,
+                    stringResource(R.string.ds_community), color = EiseniaGreen, fontSize = 13.sp, fontWeight = FontWeight.Medium,
                     textDecoration = TextDecoration.Underline,
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
@@ -398,7 +401,7 @@ private fun EmptyDashboard(onNewBatch: () -> Unit, onOpenCommunity: () -> Unit) 
             }
             Spacer(Modifier.height(24.dp))
             Text(
-                "¡Hola, ${ProfileStore.name.substringBefore(' ')}!",
+                stringResource(R.string.ds_hello_name, ProfileStore.name.substringBefore(' ')),
                 fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = EiseniaBrown
             )
             Spacer(Modifier.height(8.dp))

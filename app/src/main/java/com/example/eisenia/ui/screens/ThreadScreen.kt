@@ -33,20 +33,24 @@ import androidx.compose.ui.unit.sp
 import com.example.eisenia.ui.components.EiseniaBottomBar
 import com.example.eisenia.ui.components.EiseniaTopBar
 import com.example.eisenia.ui.theme.*
+import androidx.compose.ui.res.stringResource
+import com.example.eisenia.R
 
 // ───────────── Compartir un hilo (menú de compartir del teléfono) ─────────────
 internal fun sharePost(context: Context, post: CommunityPost) {
+    val ctx = localizedContext(context)
+    val tagText = categoryRes(post.tag)?.let { ctx.getString(it) } ?: post.tag
     val text = buildString {
         append(post.title).append("\n\n")
         append(post.body).append("\n\n")
-        append("— ").append(post.author).append(" en la comunidad Eisenia (").append(post.tag).append(")")
+        append(ctx.getString(R.string.cm_share_footer, post.author, tagText))
     }
     val send = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
         putExtra(Intent.EXTRA_SUBJECT, post.title)
         putExtra(Intent.EXTRA_TEXT, text)
     }
-    context.startActivity(Intent.createChooser(send, "Compartir hilo"))
+    context.startActivity(Intent.createChooser(send, ctx.getString(R.string.cm_share_thread)))
 }
 
 // ───────────── Avatar con la inicial (y punto verde si está en línea) ─────────────
@@ -100,13 +104,13 @@ fun ThreadScreen(
     if (post == null) {
         Scaffold(
             containerColor = EiseniaBg,
-            topBar = { EiseniaTopBar("Hilo", onBack) },
+            topBar = { EiseniaTopBar(stringResource(R.string.cm_thread_title), onBack) },
             bottomBar = { EiseniaBottomBar(selectedIndex = 0, onDashboard = onDashboard) }
         ) { padding ->
             Box(
                 modifier = Modifier.padding(padding).fillMaxSize(),
                 contentAlignment = Alignment.Center
-            ) { Text("Este hilo ya no está disponible", color = EiseniaGray) }
+            ) { Text(stringResource(R.string.cm_unavailable), color = EiseniaGray) }
         }
     } else {
         ThreadContent(post, onBack, onDashboard)
@@ -139,9 +143,9 @@ private fun ThreadContent(
     }
 
     val screenTitle = when (post.section) {
-        CommunitySection.CHAT -> "Hilo"
-        CommunitySection.SABER -> "Publicación"
-        CommunitySection.TRUEQUE -> "Trueque"
+        CommunitySection.CHAT -> stringResource(R.string.cm_thread_title)
+        CommunitySection.SABER -> stringResource(R.string.cm_post_title)
+        CommunitySection.TRUEQUE -> stringResource(R.string.cm_sec_swap)
     }
 
     Scaffold(
@@ -151,12 +155,12 @@ private fun ThreadContent(
                 title = { Text(screenTitle, fontSize = 16.sp, color = EiseniaBrown) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Atrás")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
                     }
                 },
                 actions = {
                     IconButton(onClick = { sharePost(context, post) }) {
-                        Icon(Icons.Filled.Share, contentDescription = "Compartir", tint = EiseniaGreen)
+                        Icon(Icons.Filled.Share, contentDescription = stringResource(R.string.rd_share), tint = EiseniaGreen)
                     }
                 },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = EiseniaBg)
@@ -200,15 +204,15 @@ private fun ThreadContent(
                     AuthorAvatar(post.author, post.online)
                     Spacer(Modifier.width(10.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(post.author, fontSize = 14.sp, color = EiseniaBrown)
+                        Text(displayAuthor(post.author), fontSize = 14.sp, color = EiseniaBrown)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Filled.Schedule, null, tint = EiseniaGray, modifier = Modifier.size(11.dp))
                             Spacer(Modifier.width(3.dp))
-                            Text(post.whenLabel, fontSize = 11.sp, color = EiseniaGray)
+                            Text(displayWhen(post.whenLabel), fontSize = 11.sp, color = EiseniaGray)
                         }
                     }
                     Text(
-                        post.tag, fontSize = 10.sp, color = EiseniaGreen, fontWeight = FontWeight.Medium,
+                        categoryLabel(post.tag), fontSize = 10.sp, color = EiseniaGreen, fontWeight = FontWeight.Medium,
                         modifier = Modifier
                             .clip(CircleShape)
                             .background(EiseniaGreenLight)
@@ -239,7 +243,7 @@ private fun ThreadContent(
                     ) {
                         Icon(
                             if (liked) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-                            contentDescription = "Me gusta",
+                            contentDescription = stringResource(R.string.cm_like),
                             tint = if (liked) Color(0xFFD9534F) else EiseniaGray,
                             modifier = Modifier.size(20.dp)
                         )
@@ -261,7 +265,7 @@ private fun ThreadContent(
                     ) {
                         Icon(Icons.Filled.Share, null, tint = EiseniaGreen, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Compartir", fontSize = 12.sp, color = EiseniaGreen, fontWeight = FontWeight.Medium)
+                        Text(stringResource(R.string.rd_share), fontSize = 12.sp, color = EiseniaGreen, fontWeight = FontWeight.Medium)
                     }
                 }
             }
@@ -269,7 +273,7 @@ private fun ThreadContent(
             // ───────── Respuestas ─────────
             Spacer(Modifier.height(22.dp))
             Text(
-                "Respuestas (${replies.size})",
+                stringResource(R.string.cm_replies, replies.size),
                 fontSize = 18.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown
             )
             Spacer(Modifier.height(12.dp))
@@ -282,7 +286,7 @@ private fun ThreadContent(
                     Icon(Icons.Filled.ChatBubbleOutline, null, tint = EiseniaGray, modifier = Modifier.size(36.dp))
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        "Aún no hay respuestas. ¡Sé la primera persona en responder!",
+                        stringResource(R.string.cm_no_replies),
                         fontSize = 13.sp, color = EiseniaGray
                     )
                 }
@@ -317,11 +321,11 @@ private fun ReplyCard(reply: CommunityReply) {
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        if (mine) "Tú" else reply.author,
+                        if (mine) stringResource(R.string.cm_you_cap) else reply.author,
                         fontSize = 13.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown,
                         modifier = Modifier.weight(1f)
                     )
-                    Text(reply.whenLabel, fontSize = 11.sp, color = EiseniaGray)
+                    Text(displayWhen(reply.whenLabel), fontSize = 11.sp, color = EiseniaGray)
                 }
                 Spacer(Modifier.height(4.dp))
                 Text(reply.text, fontSize = 14.sp, color = EiseniaBrown, lineHeight = 20.sp)
@@ -339,7 +343,7 @@ private fun ReplyCard(reply: CommunityReply) {
             ) {
                 Icon(
                     if (liked) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-                    contentDescription = "Me gusta",
+                    contentDescription = stringResource(R.string.cm_like),
                     tint = if (liked) Color(0xFFD9534F) else EiseniaGray,
                     modifier = Modifier.size(15.dp)
                 )
@@ -364,7 +368,7 @@ private fun ReplyBar(value: String, onChange: (String) -> Unit, onSend: () -> Un
                 value = value,
                 onValueChange = onChange,
                 modifier = Modifier.weight(1f),
-                placeholder = { Text("Escribe una respuesta...", color = EiseniaGray, fontSize = 14.sp) },
+                placeholder = { Text(stringResource(R.string.cm_reply_hint), color = EiseniaGray, fontSize = 14.sp) },
                 maxLines = 4,
                 shape = RoundedCornerShape(24.dp),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
@@ -386,7 +390,7 @@ private fun ReplyBar(value: String, onChange: (String) -> Unit, onSend: () -> Un
             ) {
                 Icon(
                     Icons.AutoMirrored.Filled.Send,
-                    contentDescription = "Enviar respuesta",
+                    contentDescription = stringResource(R.string.cm_send_reply),
                     tint = if (enabled) Color.White else EiseniaGray
                 )
             }

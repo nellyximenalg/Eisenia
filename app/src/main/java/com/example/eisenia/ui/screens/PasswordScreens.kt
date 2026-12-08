@@ -59,7 +59,7 @@ fun ForgotPasswordScreen(onBack: () -> Unit, onSend: () -> Unit, onBackToLogin: 
 
     Scaffold(
         containerColor = EiseniaBg,
-        topBar = { EiseniaTopBar("Recuperar Contraseña", onBack) }
+        topBar = { EiseniaTopBar(stringResource(R.string.pw_recover_title), onBack) }
     ) { padding ->
         Column(
             modifier = Modifier
@@ -75,21 +75,21 @@ fun ForgotPasswordScreen(onBack: () -> Unit, onSend: () -> Unit, onBackToLogin: 
                 modifier = Modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(24.dp))
             )
             Spacer(Modifier.height(24.dp))
-            Text("¿Olvidaste tu contraseña?", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
+            Text(stringResource(R.string.pw_forgot_title), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
             Spacer(Modifier.height(8.dp))
             Text(
-                "No te preocupes, suele pasar. Ingresa tu correo electrónico y te enviaremos instrucciones para restablecerla.",
+                stringResource(R.string.pw_forgot_text),
                 color = EiseniaGray, textAlign = TextAlign.Center, fontSize = 14.sp
             )
             Spacer(Modifier.height(24.dp))
-            EiseniaTextField("Correo electrónico", email, { email = it }, "nombre@ejemplo.com", Icons.Filled.Email, keyboardType = KeyboardType.Email)
+            EiseniaTextField(stringResource(R.string.fld_email), email, { email = it }, stringResource(R.string.pw_email_ph), Icons.Filled.Email, keyboardType = KeyboardType.Email)
             Spacer(Modifier.height(24.dp))
             error?.let {
                 Text(stringResource(it), fontSize = 12.sp, color = EiseniaDangerText, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(10.dp))
             }
             PrimaryButton(
-                if (loading) "ENVIANDO..." else "ENVIAR INSTRUCCIONES",
+                stringResource(if (loading) R.string.pw_sending else R.string.pw_send),
                 onClick = {
                     if (!email.contains("@")) {
                         error = R.string.au_err_invalid_email
@@ -109,7 +109,7 @@ fun ForgotPasswordScreen(onBack: () -> Unit, onSend: () -> Unit, onBackToLogin: 
             )
             Spacer(Modifier.height(20.dp))
             Text(
-                "VOLVER AL INICIO DE SESIÓN", color = EiseniaGreen, fontWeight = FontWeight.Medium,
+                stringResource(R.string.pw_back_login), color = EiseniaGreen, fontWeight = FontWeight.Medium,
                 fontSize = 13.sp, modifier = Modifier.clickable { onBackToLogin() }
             )
             Spacer(Modifier.height(24.dp))
@@ -130,7 +130,7 @@ fun NewPasswordScreen(onBack: () -> Unit, onChanged: () -> Unit, onCancel: () ->
 
     Scaffold(
         containerColor = EiseniaBg,
-        topBar = { EiseniaTopBar("Nueva Contraseña", onBack) }
+        topBar = { EiseniaTopBar(stringResource(R.string.pw_new_title), onBack) }
     ) { padding ->
         Column(
             modifier = Modifier
@@ -146,14 +146,14 @@ fun NewPasswordScreen(onBack: () -> Unit, onChanged: () -> Unit, onCancel: () ->
             )
             Spacer(Modifier.height(16.dp))
             Column(modifier = Modifier.fillMaxWidth()) {
-                Text("Crea tu nueva clave", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
+                Text(stringResource(R.string.pw_create), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
                 Spacer(Modifier.height(6.dp))
-                Text("Asegúrate de que tu nueva contraseña sea segura y fácil de recordar para ti.", color = EiseniaGray, fontSize = 14.sp)
+                Text(stringResource(R.string.pw_create_text), color = EiseniaGray, fontSize = 14.sp)
             }
             Spacer(Modifier.height(20.dp))
-            EiseniaTextField("Nueva contraseña", pass, { pass = it }, "••••••••", Icons.Filled.Lock, isPassword = true)
+            EiseniaTextField(stringResource(R.string.pw_new_field), pass, { pass = it }, "••••••••", Icons.Filled.Lock, isPassword = true)
             Spacer(Modifier.height(14.dp))
-            EiseniaTextField("Confirmar contraseña", confirm, { confirm = it }, "••••••••", Icons.Filled.Lock, isPassword = true)
+            EiseniaTextField(stringResource(R.string.pw_confirm_field), confirm, { confirm = it }, "••••••••", Icons.Filled.Lock, isPassword = true)
             Spacer(Modifier.height(16.dp))
 
             Column(
@@ -164,17 +164,17 @@ fun NewPasswordScreen(onBack: () -> Unit, onChanged: () -> Unit, onCancel: () ->
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Requirement("Mínimo 8 caracteres", minLen)
-                Requirement("Al menos un número", hasNumber)
-                Requirement("Un carácter especial (!@#$)", hasSpecial)
+                Requirement(stringResource(R.string.pw_req_len), minLen)
+                Requirement(stringResource(R.string.pw_req_num), hasNumber)
+                Requirement(stringResource(R.string.pw_req_special), hasSpecial)
                 HorizontalDivider()
-                Requirement("Las contraseñas coinciden", matches)
+                Requirement(stringResource(R.string.pw_req_match), matches)
             }
             Spacer(Modifier.height(24.dp))
-            PrimaryButton("CAMBIAR CONTRASEÑA", onClick = onChanged, enabled = allValid)
+            PrimaryButton(stringResource(R.string.pw_change), onClick = onChanged, enabled = allValid)
             Spacer(Modifier.height(16.dp))
             Text(
-                "Cancelar y volver al inicio", color = EiseniaGreen, fontWeight = FontWeight.Medium,
+                stringResource(R.string.pw_cancel), color = EiseniaGreen, fontWeight = FontWeight.Medium,
                 modifier = Modifier.clickable { onCancel() }
             )
             Spacer(Modifier.height(24.dp))

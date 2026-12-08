@@ -31,6 +31,8 @@ import androidx.compose.ui.unit.sp
 import com.example.eisenia.ui.components.EiseniaBottomBar
 import com.example.eisenia.ui.components.EiseniaTopBar
 import com.example.eisenia.ui.components.PrimaryButton
+import androidx.compose.ui.res.stringResource
+import com.example.eisenia.R
 import com.example.eisenia.ui.theme.*
 
 @Composable
@@ -41,10 +43,12 @@ fun NewBatchScreen(
 ) {
     var selected by remember { mutableStateOf<CompostMethod?>(null) }
     var grams by remember { mutableFloatStateOf(500f) }
+    val tipLabel = stringResource(R.string.nb_tip_label)
+    val tipText = stringResource(R.string.nb_tip_text)
 
     Scaffold(
         containerColor = EiseniaBg,
-        topBar = { EiseniaTopBar("Crear Nueva Tanda", onBack) },
+        topBar = { EiseniaTopBar(stringResource(R.string.nb_title), onBack) },
         bottomBar = { EiseniaBottomBar(selectedIndex = 0, onDashboard = onDashboard) }
     ) { padding ->
         Column(
@@ -53,10 +57,10 @@ fun NewBatchScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
         ) {
-            Text("¡Comencemos a compostar!", fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = EiseniaGreenDark)
+            Text(stringResource(R.string.nb_heading), fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = EiseniaGreenDark)
             Spacer(Modifier.height(4.dp))
             Text(
-                "Añade tus residuos orgánicos para iniciar un nuevo proceso de transformación.",
+                stringResource(R.string.nb_subtitle),
                 color = EiseniaGray, fontSize = 14.sp
             )
             Spacer(Modifier.height(20.dp))
@@ -66,7 +70,7 @@ fun NewBatchScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("SELECCIONA EL TIPO DE COMPOSTA", fontSize = 12.sp, color = EiseniaBrown)
+                Text(stringResource(R.string.nb_select_type), fontSize = 12.sp, color = EiseniaBrown)
                 Row(
                     modifier = Modifier
                         .clip(CircleShape)
@@ -76,7 +80,7 @@ fun NewBatchScreen(
                 ) {
                     Icon(Icons.Filled.Eco, null, tint = EiseniaGreen, modifier = Modifier.size(14.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Orgánico", fontSize = 11.sp, color = EiseniaGreen)
+                    Text(stringResource(R.string.nb_organic), fontSize = 11.sp, color = EiseniaGreen)
                 }
             }
             Spacer(Modifier.height(12.dp))
@@ -97,7 +101,7 @@ fun NewBatchScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.Balance, null, tint = EiseniaBrown, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("CANTIDAD APROXIMADA", fontSize = 12.sp, color = EiseniaBrown)
+                    Text(stringResource(R.string.nb_amount), fontSize = 12.sp, color = EiseniaBrown)
                 }
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text("${grams.toInt()}", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = EiseniaGreenDark)
@@ -138,15 +142,15 @@ fun NewBatchScreen(
                 ) { Icon(Icons.Filled.CalendarMonth, null, tint = EiseniaGreen) }
                 Spacer(Modifier.width(14.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("RESUMEN DE INICIO", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
+                    Text(stringResource(R.string.nb_summary), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
                     Spacer(Modifier.height(4.dp))
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("Categoría:", fontSize = 13.sp, color = EiseniaGray)
-                        Text(selected?.title ?: "Sin seleccionar", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
+                        Text(stringResource(R.string.nb_category), fontSize = 13.sp, color = EiseniaGray)
+                        Text(selected?.let { stringResource(it.titleRes) } ?: stringResource(R.string.nb_none), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
                     }
                     HorizontalDivider(modifier = Modifier.padding(vertical = 6.dp))
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("Peso estimado:", fontSize = 13.sp, color = EiseniaGray)
+                        Text(stringResource(R.string.nb_weight), fontSize = 13.sp, color = EiseniaGray)
                         Text("${grams.toInt()}g", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
                     }
                 }
@@ -166,8 +170,8 @@ fun NewBatchScreen(
                 Spacer(Modifier.width(10.dp))
                 Text(
                     buildAnnotatedString {
-                        withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("Tip: ") }
-                        append("Asegúrate de trocear los residuos grandes para acelerar la descomposición y mantener una aireación saludable.")
+                        withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("$tipLabel ") }
+                        append(tipText)
                     },
                     fontSize = 13.sp, color = EiseniaGray
                 )
@@ -176,14 +180,14 @@ fun NewBatchScreen(
             Spacer(Modifier.height(20.dp))
             if (selected == null) {
                 Text(
-                    "Selecciona un tipo de composta para continuar",
+                    stringResource(R.string.nb_select_hint),
                     fontSize = 12.sp, color = EiseniaGray,
                     modifier = Modifier.align(Alignment.CenterHorizontally)
                 )
                 Spacer(Modifier.height(8.dp))
             }
             PrimaryButton(
-                "Continuar Configuración",
+                stringResource(R.string.nb_continue),
                 onClick = { selected?.let(onContinue) },
                 enabled = selected != null,
                 trailingIcon = Icons.AutoMirrored.Filled.ArrowForward
@@ -207,7 +211,7 @@ private fun MethodCard(method: CompostMethod, isSelected: Boolean, onClick: () -
         Box {
             Image(
                 painter = painterResource(method.image),
-                contentDescription = method.title,
+                contentDescription = stringResource(method.titleRes),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxWidth().height(130.dp)
             )
@@ -229,9 +233,9 @@ private fun MethodCard(method: CompostMethod, isSelected: Boolean, onClick: () -
             }
         }
         Column(modifier = Modifier.padding(12.dp)) {
-            Text(method.title.uppercase(), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
+            Text(stringResource(method.titleRes).uppercase(), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
             Spacer(Modifier.height(2.dp))
-            Text(method.shortDesc, fontSize = 12.sp, color = EiseniaGray, minLines = 2, maxLines = 2)
+            Text(stringResource(method.shortDescRes), fontSize = 12.sp, color = EiseniaGray, minLines = 2, maxLines = 2)
         }
     }
 }

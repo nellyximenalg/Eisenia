@@ -1,6 +1,7 @@
 package com.example.eisenia.ui.screens
 
 import android.content.Context
+import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -13,6 +14,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import com.example.eisenia.R
 
 enum class AlertType { URGENT, PENDING, DONE }
 
@@ -35,7 +37,9 @@ data class TaskItem(
     val title: String,
     val whenLabel: String,
     val today: Boolean,
-    val done: Boolean = false
+    val done: Boolean = false,
+    @StringRes val titleRes: Int = 0,   // si es distinto de 0 se muestra este texto traducido en lugar de title
+    @StringRes val whenRes: Int = 0     // igual para whenLabel
 )
 
 // ───────────────────────────────────────────────────────────────
@@ -128,8 +132,8 @@ object AlertStore {
         get() {
             val fromCompostas = CompostStore.all.flatMap { c ->
                 c.tasks.map { t ->
-                    val id = taskId(c.id, t.title)
-                    TaskItem(id, c.id, t.title, "Hoy", today = true, done = taskDone[id] ?: t.done)
+                    val id = taskId(c.id, t.key)
+                    TaskItem(id, c.id, "", "", today = true, done = taskDone[id] ?: t.done, titleRes = t.titleRes, whenRes = R.string.cd_when_today)
                 }
             }
             val extras = extraTasks

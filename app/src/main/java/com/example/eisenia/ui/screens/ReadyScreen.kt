@@ -33,6 +33,8 @@ import com.example.eisenia.ui.components.EiseniaTopBar
 import com.example.eisenia.ui.components.OutlineButton
 import com.example.eisenia.ui.components.PrimaryButton
 import com.example.eisenia.ui.theme.*
+import androidx.compose.ui.res.stringResource
+import com.example.eisenia.R
 
 @Composable
 fun ReadyScreen(
@@ -44,21 +46,22 @@ fun ReadyScreen(
 ) {
     val info = readyInfoFor(method)
     val context = LocalContext.current
+    val methodName = stringResource(method.titleRes)
+    val qualityText = stringResource(info.quality)
+    val shareText = stringResource(R.string.rd_share_text, methodName, info.harvest, info.co2, qualityText)
+    val chooserTitle = stringResource(R.string.rd_share_chooser)
 
     fun share() {
-        val text = "¡Mi ${method.title} está lista en Eisenia! " +
-                "Cosecha total: ${info.harvest}, CO₂ evitado: ${info.co2}, " +
-                "calidad del humus: ${info.quality}."
         val send = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
-            putExtra(Intent.EXTRA_TEXT, text)
+            putExtra(Intent.EXTRA_TEXT, shareText)
         }
-        context.startActivity(Intent.createChooser(send, "Compartir logro"))
+        context.startActivity(Intent.createChooser(send, chooserTitle))
     }
 
     Scaffold(
         containerColor = EiseniaBg,
-        topBar = { EiseniaTopBar("Composta Lista", onBack) },
+        topBar = { EiseniaTopBar(stringResource(R.string.rd_title), onBack) },
         bottomBar = { EiseniaBottomBar(selectedIndex = 0, onDashboard = onDashboard) }
     ) { padding ->
         Box(
@@ -77,7 +80,7 @@ fun ReadyScreen(
                 Spacer(Modifier.height(8.dp))
                 Image(
                     painter = painterResource(info.image),
-                    contentDescription = method.title,
+                    contentDescription = methodName,
                     contentScale = ContentScale.FillWidth,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -86,7 +89,7 @@ fun ReadyScreen(
                 )
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    "¡Logro Desbloqueado!",
+                    stringResource(R.string.rd_badge),
                     fontSize = 11.sp, color = EiseniaGreen, fontWeight = FontWeight.Medium,
                     modifier = Modifier
                         .clip(CircleShape)
@@ -95,10 +98,10 @@ fun ReadyScreen(
                         .padding(horizontal = 14.dp, vertical = 5.dp)
                 )
                 Spacer(Modifier.height(8.dp))
-                Text("¡Felicidades!", fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, color = EiseniaGreenDark)
+                Text(stringResource(R.string.rd_congrats), fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, color = EiseniaGreenDark)
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "Tu composta está lista para nutrir el mundo. Has transformado residuos en vida.",
+                    stringResource(R.string.rd_text),
                     fontSize = 15.sp, color = EiseniaGray, textAlign = TextAlign.Center
                 )
 
@@ -116,12 +119,12 @@ fun ReadyScreen(
                     Row(modifier = Modifier.fillMaxWidth()) {
                         StatItem(
                             icon = Icons.Filled.ShoppingBag, iconTint = EiseniaSalmon,
-                            label = "COSECHA TOTAL", value = info.harvest,
+                            label = stringResource(R.string.rd_harvest), value = info.harvest,
                             modifier = Modifier.weight(1f)
                         )
                         StatItem(
                             icon = Icons.Filled.Eco, iconTint = EiseniaGreen,
-                            label = "CO₂ EVITADO", value = info.co2,
+                            label = stringResource(R.string.rd_co2), value = info.co2,
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -136,8 +139,8 @@ fun ReadyScreen(
                         Icon(Icons.Filled.EmojiEvents, null, tint = EiseniaGreen, modifier = Modifier.size(26.dp))
                         Spacer(Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("CALIDAD DEL HUMUS", fontSize = 10.sp, color = EiseniaGray)
-                            Text(info.quality, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = EiseniaGreenDark)
+                            Text(stringResource(R.string.rd_quality_label), fontSize = 10.sp, color = EiseniaGray)
+                            Text(qualityText, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = EiseniaGreenDark)
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy((-8).dp)) {
                             QualityDot(EiseniaSoftGreenBorder, Icons.Filled.Eco, EiseniaGreen)
@@ -150,21 +153,21 @@ fun ReadyScreen(
                 // Detalles del ciclo
                 Spacer(Modifier.height(24.dp))
                 Text(
-                    "Detalles del Ciclo",
+                    stringResource(R.string.rd_details),
                     fontSize = 20.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown,
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(Modifier.height(12.dp))
-                DetailRow(Icons.Filled.Eco, "Método Utilizado", method.title)
+                DetailRow(Icons.Filled.Eco, stringResource(R.string.rd_method), methodName)
                 Spacer(Modifier.height(10.dp))
-                DetailRow(Icons.Filled.CalendarMonth, "Duración del Proceso", info.duration)
+                DetailRow(Icons.Filled.CalendarMonth, stringResource(R.string.rd_duration_label), stringResource(info.duration))
                 Spacer(Modifier.height(10.dp))
-                DetailRow(Icons.Filled.CheckCircle, "Estado Final", info.finalState)
+                DetailRow(Icons.Filled.CheckCircle, stringResource(R.string.rd_final_label), stringResource(info.finalState))
 
                 // Botones
                 Spacer(Modifier.height(24.dp))
                 PrimaryButton(
-                    "Ver Recomendaciones de Uso",
+                    stringResource(R.string.rd_see_recs),
                     onClick = onRecommendations,
                     trailingIcon = Icons.AutoMirrored.Filled.ArrowForward
                 )
@@ -174,11 +177,11 @@ fun ReadyScreen(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     OutlineButton(
-                        "Compartir", onClick = { share() },
+                        stringResource(R.string.rd_share), onClick = { share() },
                         modifier = Modifier.weight(1f), leadingIcon = Icons.Filled.Share
                     )
                     OutlineButton(
-                        "Cerrar Ciclo", onClick = onCloseCycle,
+                        stringResource(R.string.rd_close), onClick = onCloseCycle,
                         modifier = Modifier.weight(1f)
                     )
                 }

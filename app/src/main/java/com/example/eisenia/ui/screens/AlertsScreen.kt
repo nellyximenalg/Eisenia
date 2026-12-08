@@ -28,6 +28,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.eisenia.ui.components.EiseniaBottomBar
+import androidx.compose.ui.res.stringResource
+import com.example.eisenia.R
+import androidx.annotation.StringRes
 import com.example.eisenia.ui.theme.*
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -47,7 +50,7 @@ fun AlertsScreen(
         containerColor = EiseniaBg,
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("Alertas y Recordatorios", fontSize = 16.sp, color = EiseniaBrown) },
+                title = { Text(stringResource(R.string.al_title), fontSize = 16.sp, color = EiseniaBrown) },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = EiseniaBg)
             )
         },
@@ -84,13 +87,14 @@ private fun CriticalBanner(urgent: List<AlertItem>) {
     } else {
         Brush.horizontalGradient(listOf(Color(0xFF5E8F66), EiseniaGreen))
     }
+    val checkComposts = stringResource(R.string.al_check_composts)
     val title = when {
-        !hasUrgent -> "Sin alertas urgentes hoy"
-        urgent.size == 1 -> "Tienes 1 alerta urgente hoy"
-        else -> "Tienes ${urgent.size} alertas urgentes hoy"
+        !hasUrgent -> stringResource(R.string.al_none_urgent)
+        urgent.size == 1 -> stringResource(R.string.al_one_urgent)
+        else -> stringResource(R.string.al_n_urgent, urgent.size)
     }
-    val subtitle = if (hasUrgent) urgent.first().hint.ifBlank { "Revisa tus compostas." }
-    else "Tus compostas están funcionando bien."
+    val subtitle = if (hasUrgent) urgent.first().hint.ifBlank { checkComposts }
+    else stringResource(R.string.al_all_good)
 
     Row(
         modifier = Modifier
@@ -108,7 +112,7 @@ private fun CriticalBanner(urgent: List<AlertItem>) {
                 )
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    if (hasUrgent) "ATENCIÓN CRÍTICA" else "TODO EN ORDEN",
+                    stringResource(if (hasUrgent) R.string.al_critical else R.string.al_all_ok),
                     fontSize = 11.sp, color = Color.White.copy(alpha = 0.85f), letterSpacing = 1.sp
                 )
             }
@@ -140,7 +144,7 @@ private fun TabSwitch(selected: Int, onSelect: (Int) -> Unit) {
             .background(EiseniaLine)
             .padding(5.dp)
     ) {
-        listOf("Notificaciones", "Tareas").forEachIndexed { i, label ->
+        listOf(stringResource(R.string.pf_notifications), stringResource(R.string.al_tasks)).forEachIndexed { i, label ->
             val sel = i == selected
             Box(
                 modifier = Modifier
@@ -174,7 +178,7 @@ private fun NotificationsSection(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("RECIENTES", fontSize = 11.sp, color = EiseniaGray, letterSpacing = 1.sp)
+            Text(stringResource(R.string.al_recent), fontSize = 11.sp, color = EiseniaGray, letterSpacing = 1.sp)
             Row(
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
@@ -184,7 +188,7 @@ private fun NotificationsSection(
             ) {
                 Icon(Icons.Filled.Delete, null, tint = EiseniaGreen, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("Limpiar", fontSize = 14.sp, color = EiseniaGreen)
+                Text(stringResource(R.string.al_clear), fontSize = 14.sp, color = EiseniaGreen)
             }
         }
         Spacer(Modifier.height(12.dp))
@@ -201,10 +205,10 @@ private fun NotificationsSection(
                     Icon(Icons.Filled.NotificationsNone, null, tint = EiseniaGreen, modifier = Modifier.size(36.dp))
                 }
                 Spacer(Modifier.height(12.dp))
-                Text("Sin notificaciones", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
+                Text(stringResource(R.string.al_no_notifs), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "Cuando haya alertas de tus compostas aparecerán aquí.",
+                    stringResource(R.string.al_no_notifs_text),
                     fontSize = 13.sp, color = EiseniaGray, textAlign = TextAlign.Center
                 )
             }
@@ -226,7 +230,7 @@ internal class AlertStyle(                              // <-- CAMBIÓ: private 
     val border: Color,
     val iconBg: Color,
     val iconTint: Color,
-    val chipText: String,
+    @StringRes val chipTextRes: Int,
     val chipBg: Color,
     val chipFg: Color,
     val chipBorder: Color
@@ -236,19 +240,19 @@ internal fun styleFor(type: AlertType): AlertStyle = when (type) {   // <-- CAMB
     AlertType.URGENT -> AlertStyle(
         bg = EiseniaSoftRed, border = EiseniaSoftRedBorder,
         iconBg = EiseniaSoftRedBorder, iconTint = EiseniaDangerText,
-        chipText = "Urgente", chipBg = Color(0xFF7A2E2A), chipFg = Color.White,
+        chipTextRes = R.string.al_chip_urgent, chipBg = Color(0xFF7A2E2A), chipFg = Color.White,
         chipBorder = Color(0xFF7A2E2A)
     )
     AlertType.PENDING -> AlertStyle(
         bg = EiseniaSurface, border = EiseniaLine,
         iconBg = EiseniaField, iconTint = EiseniaGray,
-        chipText = "Pendiente", chipBg = EiseniaSurface, chipFg = EiseniaBrown,
+        chipTextRes = R.string.al_chip_pending, chipBg = EiseniaSurface, chipFg = EiseniaBrown,
         chipBorder = EiseniaLine
     )
     AlertType.DONE -> AlertStyle(
         bg = EiseniaGreenLight, border = EiseniaSoftGreenBorder,
         iconBg = EiseniaGreenLight, iconTint = EiseniaGreen,
-        chipText = "Completado", chipBg = EiseniaSalmon, chipFg = Color.White,
+        chipTextRes = R.string.al_chip_done, chipBg = EiseniaSalmon, chipFg = Color.White,
         chipBorder = EiseniaSalmon
     )
 }
@@ -294,7 +298,7 @@ private fun AlertCard(item: AlertItem, compostaName: String, onClick: () -> Unit
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    s.chipText,
+                    stringResource(s.chipTextRes),
                     fontSize = 10.sp, color = s.chipFg,
                     modifier = Modifier
                         .clip(CircleShape)
@@ -335,14 +339,14 @@ private fun TasksSection(tasks: List<TaskItem>) {
 
     if (mine.isEmpty()) {
         Text(
-            "Aún no tienes tareas. Aparecerán cuando crees una composta.",
+            stringResource(R.string.al_no_tasks),
             fontSize = 13.sp, color = EiseniaGray, modifier = Modifier.padding(vertical = 24.dp)
         )
         return
     }
 
     Column {
-        TaskHeader("HOY", "${today.count { !it.done }} pendientes")
+        TaskHeader(stringResource(R.string.al_today), stringResource(R.string.al_pending_count, today.count { !it.done }))
         Spacer(Modifier.height(12.dp))
         today.forEach { task ->
             TaskRow(task) { AlertStore.toggleTask(task.id) }
@@ -350,7 +354,7 @@ private fun TasksSection(tasks: List<TaskItem>) {
         }
 
         Spacer(Modifier.height(10.dp))
-        TaskHeader("PRÓXIMOS DÍAS", "${upcoming.count { !it.done }} programadas")
+        TaskHeader(stringResource(R.string.al_upcoming), stringResource(R.string.al_scheduled_count, upcoming.count { !it.done }))
         Spacer(Modifier.height(12.dp))
         upcoming.forEach { task ->
             TaskRow(task) { AlertStore.toggleTask(task.id) }
@@ -392,13 +396,13 @@ private fun TaskRow(task: TaskItem, onToggle: () -> Unit) {
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                task.title, fontSize = 15.sp,
+                if (task.titleRes != 0) stringResource(task.titleRes) else task.title, fontSize = 15.sp,
                 color = if (task.done) EiseniaGray else EiseniaBrown,
                 textDecoration = if (task.done) TextDecoration.LineThrough else null
             )
             Spacer(Modifier.height(2.dp))
             Text(
-                "${findComposta(task.compostaId).name} · ${task.whenLabel}",
+                "${findComposta(task.compostaId).name} · ${if (task.whenRes != 0) stringResource(task.whenRes) else task.whenLabel}",
                 fontSize = 11.sp, color = EiseniaGray
             )
         }

@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -56,7 +57,7 @@ fun PermissionsScreen(onBack: () -> Unit, onContinue: () -> Unit) {
 
     Scaffold(
         containerColor = EiseniaBg,
-        topBar = { EiseniaTopBar("Permisos Necesarios", onBack) }
+        topBar = { EiseniaTopBar(stringResource(R.string.pm_title), onBack) }
     ) { padding ->
         Column(
             modifier = Modifier
@@ -72,17 +73,17 @@ fun PermissionsScreen(onBack: () -> Unit, onContinue: () -> Unit) {
                 modifier = Modifier.fillMaxWidth().height(200.dp).clip(RoundedCornerShape(24.dp))
             )
             Spacer(Modifier.height(16.dp))
-            Text("Prepara tu entorno", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
+            Text(stringResource(R.string.pm_heading), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
             Spacer(Modifier.height(6.dp))
             Text(
-                "Para brindarte la mejor experiencia con tu composta, necesitamos acceso a algunas funciones de tu dispositivo.",
+                stringResource(R.string.pm_intro),
                 color = EiseniaGray, textAlign = TextAlign.Center, fontSize = 14.sp
             )
             Spacer(Modifier.height(20.dp))
 
             PermissionCard(
-                Icons.Filled.Notifications, "Notificaciones",
-                "Recibe alertas sobre la temperatura, humedad y recordatorios para voltear tu composta.",
+                Icons.Filled.Notifications, stringResource(R.string.pf_notifications),
+                stringResource(R.string.pm_notif_desc),
                 notifications
             ) {
                 if (!notifications) {
@@ -95,8 +96,8 @@ fun PermissionsScreen(onBack: () -> Unit, onContinue: () -> Unit) {
             }
             Spacer(Modifier.height(12.dp))
             PermissionCard(
-                Icons.Filled.Bluetooth, "Bluetooth",
-                "Necesario para conectarse a los sensores Eisenia y monitorear tu composta en tiempo real.",
+                Icons.Filled.Bluetooth, stringResource(R.string.pm_bluetooth),
+                stringResource(R.string.pm_bt_desc),
                 bluetooth
             ) {
                 if (!bluetooth) bluetoothLauncher.launch(android.Manifest.permission.BLUETOOTH_CONNECT)
@@ -115,21 +116,21 @@ fun PermissionsScreen(onBack: () -> Unit, onContinue: () -> Unit) {
                 Icon(Icons.Filled.Security, null, tint = EiseniaGreen)
                 Spacer(Modifier.width(12.dp))
                 Column {
-                    Text("PRIVACIDAD Y SEGURIDAD", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = EiseniaGreen)
+                    Text(stringResource(R.string.pm_privacy_title), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = EiseniaGreen)
                     Text(
-                        "Tus datos son procesados de forma segura. Solo utilizamos estos permisos para las funciones críticas de la aplicación.",
+                        stringResource(R.string.pm_privacy_text),
                         fontSize = 13.sp, color = EiseniaGray
                     )
                 }
             }
             Spacer(Modifier.height(24.dp))
             PrimaryButton(
-                "Continuar", onClick = onContinue,
+                stringResource(R.string.sa_continue), onClick = onContinue,
                 enabled = true,      // los permisos son opcionales: se pueden activar después
                 trailingIcon = Icons.AutoMirrored.Filled.ArrowForward
             )
             Spacer(Modifier.height(8.dp))
-            Text("Podrás cambiar estas preferencias más tarde en Ajustes.", fontSize = 12.sp, color = EiseniaGray, textAlign = TextAlign.Center)
+            Text(stringResource(R.string.pm_later), fontSize = 12.sp, color = EiseniaGray, textAlign = TextAlign.Center)
             Spacer(Modifier.height(16.dp))
         }
     }
@@ -162,7 +163,7 @@ private fun PermissionCard(
             ) {
                 Text(title, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = EiseniaBrown)
                 Text(
-                    if (granted) "PERMITIDO" else "PERMITIR",
+                    stringResource(if (granted) R.string.pm_allowed else R.string.pm_allow),
                     fontSize = 11.sp, fontWeight = FontWeight.Bold,
                     color = if (granted) Color.White else EiseniaGray,
                     modifier = Modifier

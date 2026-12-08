@@ -81,53 +81,60 @@ object CompostStore {
     // ── Construye una Composta nueva a partir de lo que elegiste en Configuración ──
     private fun buildComposta(id: String, info: CompostaInfo): Composta {
         val method = CompostMethod.fromId(info.methodId)
-        val es = Locale("es")
         val start = Instant.ofEpochMilli(info.startMillis).atZone(ZoneId.systemDefault()).toLocalDate()
         val totalDays = 60
         val end = start.plusDays(totalDays.toLong())
-
-        fun month(d: LocalDate) = d.month.getDisplayName(TextStyle.FULL, es).replaceFirstChar { it.uppercase() }
-        fun short(d: LocalDate) =
-            "%02d %s".format(d.dayOfMonth, d.month.getDisplayName(TextStyle.SHORT, es).replace(".", "").uppercase())
 
         val (image, temp, humidity) = when (method) {
             CompostMethod.TRADICIONAL -> Triple(R.drawable.dashboard_compost, 25f, 60)
             CompostMethod.VERMI -> Triple(R.drawable.dashboard_vermi, 22f, 70)
             CompostMethod.SECA -> Triple(R.drawable.dashboard_seca, 24f, 45)
         }
+        // Task(clave estable, texto traducido): la clave es el texto original en español y no debe cambiar
         val tasks = when (method) {
-            CompostMethod.TRADICIONAL -> listOf("Reunir material verde y café", "Armar las capas", "Verificar humedad del núcleo")
-            CompostMethod.VERMI -> listOf("Preparar la cama de lombrices", "Soltar las lombrices", "Revisar la humedad")
-            CompostMethod.SECA -> listOf("Juntar hojas secas y cartón", "Triturar el material", "Armar las capas")
-        }.map { Task(it) }
+            CompostMethod.TRADICIONAL -> listOf(
+                Task("Reunir material verde y café", R.string.cd_task_gather),
+                Task("Armar las capas", R.string.cd_task_layers),
+                Task("Verificar humedad del núcleo", R.string.cd_task_check_core)
+            )
+            CompostMethod.VERMI -> listOf(
+                Task("Preparar la cama de lombrices", R.string.cd_task_prep_bedding),
+                Task("Soltar las lombrices", R.string.cd_task_release_worms),
+                Task("Revisar la humedad", R.string.cd_task_check_moisture)
+            )
+            CompostMethod.SECA -> listOf(
+                Task("Juntar hojas secas y cartón", R.string.cd_task_collect_dry),
+                Task("Triturar el material", R.string.cd_task_shred),
+                Task("Armar las capas", R.string.cd_task_layers)
+            )
+        }
 
         return Composta(
             id = id,
             name = info.name,
             method = method,
             image = image,
-            startedLabel = "Iniciado el ${start.dayOfMonth} de ${month(start)}",
+            startDay = start.dayOfMonth, startMonth = start.monthValue,
+            endDay = end.dayOfMonth, endMonth = end.monthValue,
             initialStep = 0,
             totalDays = totalDays,
             temp = temp, tempOk = true,
             humidity = humidity, humidityOk = true,
             tasks = tasks,
-            startShort = short(start),
-            endShort = short(end),
-            moodTitle = "Tu composta va tomando forma",
-            moodMessage = "Sigue los pasos de la guía y márcalos al completarlos.",
+            moodTitleRes = R.string.cd_mood_shape_t,
+            moodMessageRes = R.string.cd_mood_new_m,
             tempSeries = List(7) { temp },
             humiditySeries = List(7) { humidity.toFloat() },
             upcoming = listOf(
                 UpcomingTask(
-                    "GUÍA", "Sigue el paso 1 de la guía",
-                    "Abre la guía paso a paso y marca cada paso cuando lo completes.", "Hoy", false
+                    R.string.cd_cat_guide, R.string.cd_up_follow_step1,
+                    R.string.cd_updesc_guide, R.string.cd_when_today, false
                 )
             ),
-            tip = "Marca cada paso de la guía al terminarlo para ver cómo avanza tu composta.",
-            alert = null,
-            lastLog = "Aún no hay notas. Registra la primera en la bitácora.",
-            lastLogAgo = "Sin notas",
+            tipRes = R.string.cd_tip_new,
+            alertRes = null,
+            lastLogRes = R.string.cd_log_new,
+            lastLogAgoDays = null,
             location = info.location,
             startMillis = info.startMillis
         )

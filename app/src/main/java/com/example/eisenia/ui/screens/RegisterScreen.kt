@@ -54,7 +54,7 @@ fun RegisterScreen(
 
     Scaffold(
         containerColor = EiseniaBg,
-        topBar = { EiseniaTopBar("Crear Cuenta", onBack) }
+        topBar = { EiseniaTopBar(stringResource(R.string.rgs_title), onBack) }
     ) { padding ->
         Column(
             modifier = Modifier
@@ -68,18 +68,18 @@ fun RegisterScreen(
                 contentAlignment = Alignment.Center
             ) { Icon(Icons.Filled.Eco, null, tint = EiseniaGreen, modifier = Modifier.size(36.dp)) }
             Spacer(Modifier.height(12.dp))
-            Text("Únete a Eisenia", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = EiseniaBrown)
+            Text(stringResource(R.string.rgs_join), fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = EiseniaBrown)
             Text(
-                "Comienza tu viaje hacia un estilo de vida más sostenible hoy mismo.",
+                stringResource(R.string.rgs_subtitle),
                 color = EiseniaGray, textAlign = TextAlign.Center, fontSize = 14.sp
             )
             Spacer(Modifier.height(24.dp))
 
-            EiseniaTextField("Nombre", name, { name = it }, "Tu nombre completo", Icons.Filled.Person)
+            EiseniaTextField(stringResource(R.string.rgs_name), name, { name = it }, stringResource(R.string.rgs_name_ph), Icons.Filled.Person)
             Spacer(Modifier.height(14.dp))
-            EiseniaTextField("Correo electrónico", email, { email = it }, "ejemplo@correo.com", Icons.Filled.Email, keyboardType = KeyboardType.Email)
+            EiseniaTextField(stringResource(R.string.fld_email), email, { email = it }, stringResource(R.string.fld_email_ph), Icons.Filled.Email, keyboardType = KeyboardType.Email)
             Spacer(Modifier.height(14.dp))
-            EiseniaTextField("Contraseña", password, { password = it }, "Mínimo 8 caracteres", Icons.Filled.Lock, isPassword = true)
+            EiseniaTextField(stringResource(R.string.fld_password), password, { password = it }, stringResource(R.string.pw_req_len), Icons.Filled.Lock, isPassword = true)
             Spacer(Modifier.height(10.dp))
 
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
@@ -88,9 +88,9 @@ fun RegisterScreen(
                     onCheckedChange = { accepted = it },
                     colors = CheckboxDefaults.colors(checkedColor = EiseniaGreen, checkmarkColor = androidx.compose.ui.graphics.Color.White, uncheckedColor = EiseniaGray)
                 )
-                Text("Acepto los ", fontSize = 13.sp, color = EiseniaGray)
+                Text(stringResource(R.string.rgs_accept) + " ", fontSize = 13.sp, color = EiseniaGray)
                 Text(
-                    "términos y condiciones", fontSize = 13.sp, color = EiseniaGreen,
+                    stringResource(R.string.rgs_terms), fontSize = 13.sp, color = EiseniaGreen,
                     textDecoration = TextDecoration.Underline,
                     modifier = Modifier.clickable { onTerms() }
                 )
@@ -101,7 +101,7 @@ fun RegisterScreen(
                 Spacer(Modifier.height(10.dp))
             }
             PrimaryButton(
-                if (loading) "CREANDO CUENTA..." else "REGISTRARSE",
+                stringResource(if (loading) R.string.rgs_loading else R.string.rgs_submit),
                 onClick = {
                     when {
                         name.isBlank() || email.isBlank() || password.isBlank() -> error = R.string.au_err_fill
@@ -122,16 +122,16 @@ fun RegisterScreen(
                 trailingIcon = Icons.AutoMirrored.Filled.ArrowForward
             )
             Spacer(Modifier.height(20.dp))
-            Text("O REGÍSTRATE CON", fontSize = 11.sp, color = EiseniaGray)
+            Text(stringResource(R.string.rgs_or), fontSize = 11.sp, color = EiseniaGray)
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlineButton("Google", onClick = { signIn() })
             }
             Spacer(Modifier.height(20.dp))
             Row {
-                Text("¿Ya tienes una cuenta? ", color = EiseniaGray, fontSize = 14.sp)
+                Text(stringResource(R.string.rgs_have_account) + " ", color = EiseniaGray, fontSize = 14.sp)
                 Text(
-                    "Inicia sesión", color = EiseniaGreen, fontWeight = FontWeight.Bold, fontSize = 14.sp,
+                    stringResource(R.string.rgs_login_link), color = EiseniaGreen, fontWeight = FontWeight.Bold, fontSize = 14.sp,
                     modifier = Modifier.clickable { onGoLogin() }
                 )
             }

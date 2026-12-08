@@ -46,6 +46,8 @@ import com.example.eisenia.ui.components.EiseniaTopBar
 import com.example.eisenia.ui.components.PrimaryButton
 import com.example.eisenia.ui.theme.*
 import kotlinx.coroutines.launch
+import androidx.compose.ui.res.stringResource
+import androidx.annotation.StringRes
 
 private val AmberBg: Color get() = EiseniaSoftAmber
 private val AmberBorder: Color get() = EiseniaSoftAmberBorder
@@ -66,7 +68,7 @@ fun ApplyScreen(
 
     Scaffold(
         containerColor = EiseniaBg,
-        topBar = { EiseniaTopBar("Recomendaciones Huerto", onBack) },
+        topBar = { EiseniaTopBar(stringResource(R.string.rc_title), onBack) },
         bottomBar = { EiseniaBottomBar(selectedIndex = 0, onDashboard = onDashboard) }
     ) { padding ->
         Column(
@@ -79,16 +81,16 @@ fun ApplyScreen(
             Column(modifier = Modifier.padding(horizontal = 20.dp)) {
                 Spacer(Modifier.height(12.dp))
                 HeaderCard(
-                    title = "Aplicación Directa",
-                    description = guide.applyDescription,
+                    title = stringResource(R.string.rc_card_apply),
+                    description = stringResource(guide.applyDescriptionRes),
                     topRow = {
-                        SoftChip("Suelo", EiseniaGreenLight, EiseniaGreen, Icons.Filled.Eco)
-                        SoftChip("Fácil", AmberBg, AmberText)
+                        SoftChip(stringResource(R.string.ug_chip_soil), EiseniaGreenLight, EiseniaGreen, Icons.Filled.Eco)
+                        SoftChip(stringResource(R.string.rc_level_easy), AmberBg, AmberText)
                     }
                 )
 
                 Spacer(Modifier.height(24.dp))
-                SectionTitle("Pasos a seguir")
+                SectionTitle(stringResource(R.string.ug_steps))
                 Spacer(Modifier.height(14.dp))
                 guide.applySteps.forEachIndexed { i, step ->
                     Row(modifier = Modifier.fillMaxWidth().padding(bottom = 18.dp)) {
@@ -103,9 +105,9 @@ fun ApplyScreen(
                         }
                         Spacer(Modifier.width(12.dp))
                         Column {
-                            Text(step.title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = EiseniaGreenDark)
+                            Text(stringResource(step.titleRes), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = EiseniaGreenDark)
                             Spacer(Modifier.height(2.dp))
-                            Text(step.text, fontSize = 13.sp, color = EiseniaGray, lineHeight = 19.sp)
+                            Text(stringResource(step.textRes), fontSize = 13.sp, color = EiseniaGray, lineHeight = 19.sp)
                         }
                     }
                 }
@@ -127,9 +129,9 @@ fun ApplyScreen(
                         ) { Icon(Icons.Filled.Warning, null, tint = AmberStrong, modifier = Modifier.size(20.dp)) }
                         Spacer(Modifier.width(12.dp))
                         Column {
-                            Text("Aviso Importante", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = AmberText)
+                            Text(stringResource(R.string.ug_warning), fontWeight = FontWeight.Bold, fontSize = 14.sp, color = AmberText)
                             Spacer(Modifier.height(2.dp))
-                            Text(guide.applyWarning, fontSize = 12.sp, color = AmberText, lineHeight = 17.sp)
+                            Text(stringResource(guide.applyWarningRes), fontSize = 12.sp, color = AmberText, lineHeight = 17.sp)
                         }
                     }
                 }
@@ -147,7 +149,7 @@ fun ApplyScreen(
                     Icon(Icons.Filled.Info, null, tint = EiseniaGray, modifier = Modifier.size(14.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        "GUÍA COMPLETA DE HUERTO URBANO",
+                        stringResource(R.string.ug_full_guide),
                         fontSize = 11.sp, color = EiseniaGray, letterSpacing = 1.sp
                     )
                 }
@@ -173,7 +175,7 @@ fun BenefitsScreen(
 
     Scaffold(
         containerColor = EiseniaBg,
-        topBar = { EiseniaTopBar("Detalles del Abono", onBack) },
+        topBar = { EiseniaTopBar(stringResource(R.string.ug_details_title), onBack) },
         bottomBar = { EiseniaBottomBar(selectedIndex = 0, onDashboard = onDashboard) }
     ) { padding ->
         Column(
@@ -186,10 +188,10 @@ fun BenefitsScreen(
             Column(modifier = Modifier.padding(horizontal = 20.dp)) {
                 Spacer(Modifier.height(12.dp))
                 HeaderCard(
-                    title = "Beneficios de la Composta",
-                    description = guide.benefitsIntro,
+                    title = stringResource(R.string.rc_card_benefits),
+                    description = stringResource(guide.benefitsIntroRes),
                     topRow = {
-                        SoftChip("COMPLEJIDAD: BÁSICA", AmberBg, AmberText)
+                        SoftChip(stringResource(R.string.ug_complexity), AmberBg, AmberText)
                         Row(
                             modifier = Modifier
                                 .clip(CircleShape)
@@ -204,7 +206,7 @@ fun BenefitsScreen(
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(Modifier.width(4.dp))
-                            Text("Favorito", fontSize = 12.sp, color = EiseniaGray)
+                            Text(stringResource(R.string.ug_favorite), fontSize = 12.sp, color = EiseniaGray)
                         }
                     },
                     bottom = {
@@ -219,14 +221,14 @@ fun BenefitsScreen(
                         ) {
                             Icon(Icons.Filled.Info, null, tint = EiseniaGreen, modifier = Modifier.size(20.dp))
                             Spacer(Modifier.width(10.dp))
-                            Text(guide.benefitsFact, fontSize = 13.sp, color = EiseniaGreenDark)
+                            Text(stringResource(guide.benefitsFactRes), fontSize = 13.sp, color = EiseniaGreenDark)
                         }
                     }
                 )
 
                 // Ventajas principales
                 Spacer(Modifier.height(24.dp))
-                Text("Ventajas Principales", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = EiseniaGreenDark)
+                Text(stringResource(R.string.ug_main_benefits), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = EiseniaGreenDark)
                 Spacer(Modifier.height(12.dp))
                 val icons = listOf(Icons.Filled.Eco, Icons.Filled.WaterDrop, Icons.Filled.Shield, Icons.Filled.AutoAwesome)
                 val tints = listOf(EiseniaGreen, AmberStrong, EiseniaGreen, AmberStrong)
@@ -244,9 +246,9 @@ fun BenefitsScreen(
                         Icon(icons[i], null, tint = tints[i], modifier = Modifier.size(24.dp))
                         Spacer(Modifier.width(14.dp))
                         Column {
-                            Text(b.title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = EiseniaGreenDark)
+                            Text(stringResource(b.titleRes), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = EiseniaGreenDark)
                             Spacer(Modifier.height(2.dp))
-                            Text(b.text, fontSize = 13.sp, color = EiseniaGray, lineHeight = 19.sp)
+                            Text(stringResource(b.textRes), fontSize = 13.sp, color = EiseniaGray, lineHeight = 19.sp)
                         }
                     }
                     Spacer(Modifier.height(10.dp))
@@ -266,20 +268,23 @@ fun BenefitsScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Filled.Timeline, null, tint = EiseniaGreen, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Impacto en el Cultivo", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = EiseniaGreen)
+                        Text(stringResource(R.string.ug_impact), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = EiseniaGreen)
                     }
                     Spacer(Modifier.height(4.dp))
-                    Text("Comparativa cualitativa de rendimiento en macetas urbanas.", fontSize = 12.sp, color = EiseniaGray)
+                    Text(stringResource(R.string.ug_compare), fontSize = 12.sp, color = EiseniaGray)
                     Spacer(Modifier.height(14.dp))
                     CompareChart(guide.chart)
                 }
 
                 // Acciones
                 Spacer(Modifier.height(24.dp))
-                PrimaryButton("Comenzar Aplicación", onClick = onStart)
+                PrimaryButton(stringResource(R.string.ug_start_apply), onClick = onStart)
                 Spacer(Modifier.height(12.dp))
+                val linkPre = stringResource(R.string.ug_link_pre)
+                val linkLabel = stringResource(R.string.rc_card_frequency)
+                val linkPost = stringResource(R.string.ug_link_post)
                 val linkText = buildAnnotatedString {
-                    append("Consulta nuestra sección de ")
+                    append("$linkPre ")
                     withLink(
                         LinkAnnotation.Clickable(
                             tag = "frecuencia",
@@ -291,8 +296,8 @@ fun BenefitsScreen(
                                 )
                             )
                         ) { onFrequency() }
-                    ) { append("Frecuencia de Uso") }
-                    append(" para saber cuánto abono necesitan tus plantas según su especie.")
+                    ) { append(linkLabel) }
+                    append(" $linkPost")
                 }
                 Text(
                     linkText, fontSize = 12.sp, color = EiseniaGray, textAlign = TextAlign.Center,
@@ -361,7 +366,7 @@ private fun CompareChart(bars: List<ChartBar>) {
         Row(modifier = Modifier.fillMaxWidth().padding(start = 28.dp)) {
             bars.forEach {
                 Text(
-                    it.label, fontSize = 11.sp, color = EiseniaGray, textAlign = TextAlign.Center,
+                    stringResource(it.labelRes), fontSize = 11.sp, color = EiseniaGray, textAlign = TextAlign.Center,
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -374,11 +379,11 @@ private fun CompareChart(bars: List<ChartBar>) {
         ) {
             Box(Modifier.size(8.dp).clip(CircleShape).background(common))
             Spacer(Modifier.width(6.dp))
-            Text("Tierra Común", fontSize = 11.sp, color = EiseniaGray)
+            Text(stringResource(R.string.ug_common_soil), fontSize = 11.sp, color = EiseniaGray)
             Spacer(Modifier.width(16.dp))
             Box(Modifier.size(8.dp).clip(CircleShape).background(EiseniaGreen))
             Spacer(Modifier.width(6.dp))
-            Text("Con Composta", fontSize = 11.sp, color = EiseniaGray)
+            Text(stringResource(R.string.ug_with_compost), fontSize = 11.sp, color = EiseniaGray)
         }
     }
 }
@@ -395,10 +400,12 @@ fun FrequencyScreen(
     val guide = remember(method) { useGuideFor(method) }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val msgReminderExists = stringResource(R.string.ug_reminder_exists)
+    val msgReminderCreated = stringResource(R.string.ug_reminder_created)
 
     Scaffold(
         containerColor = EiseniaBg,
-        topBar = { EiseniaTopBar("Frecuencia de Uso", onBack) },
+        topBar = { EiseniaTopBar(stringResource(R.string.rc_card_frequency), onBack) },
         bottomBar = { EiseniaBottomBar(selectedIndex = 0, onDashboard = onDashboard) },
         snackbarHost = { SnackbarHost(snackbar) }
     ) { padding ->
@@ -412,11 +419,11 @@ fun FrequencyScreen(
             Column(modifier = Modifier.padding(horizontal = 20.dp)) {
                 Spacer(Modifier.height(14.dp))
                 Text(
-                    "Guía de Calendario", fontSize = 28.sp, fontWeight = FontWeight.Bold,
+                    stringResource(R.string.ug_calendar_guide), fontSize = 28.sp, fontWeight = FontWeight.Bold,
                     fontFamily = FontFamily.Serif, color = EiseniaGreenDark
                 )
                 Spacer(Modifier.height(8.dp))
-                Text(guide.frequencyIntro, fontSize = 14.sp, color = EiseniaGray, lineHeight = 21.sp)
+                Text(stringResource(guide.frequencyIntroRes), fontSize = 14.sp, color = EiseniaGray, lineHeight = 21.sp)
 
                 // Tabla
                 Spacer(Modifier.height(18.dp))
@@ -434,8 +441,8 @@ fun FrequencyScreen(
                             .background(EiseniaLine)
                             .padding(horizontal = 16.dp, vertical = 12.dp)
                     ) {
-                        Text("Categoría", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = EiseniaGreenDark, modifier = Modifier.weight(1f))
-                        Text("Frecuencia", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = EiseniaGreenDark, modifier = Modifier.width(130.dp))
+                        Text(stringResource(R.string.ug_category), fontWeight = FontWeight.Bold, fontSize = 13.sp, color = EiseniaGreenDark, modifier = Modifier.weight(1f))
+                        Text(stringResource(R.string.ug_frequency), fontWeight = FontWeight.Bold, fontSize = 13.sp, color = EiseniaGreenDark, modifier = Modifier.width(130.dp))
                     }
                     guide.frequencyRows.forEachIndexed { i, row ->
                         if (i > 0) HorizontalDivider(color = EiseniaLine)
@@ -451,18 +458,18 @@ fun FrequencyScreen(
                                         .background(EiseniaGreenLight),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Icon(categoryIcon(row.category), null, tint = EiseniaGreen, modifier = Modifier.size(18.dp))
+                                    Icon(categoryIcon(row.categoryRes), null, tint = EiseniaGreen, modifier = Modifier.size(18.dp))
                                 }
                                 Spacer(Modifier.width(10.dp))
                                 Column {
-                                    Text(row.category, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = EiseniaGreenDark)
-                                    Text(row.dose, fontSize = 10.sp, color = EiseniaGray)
+                                    Text(stringResource(row.categoryRes), fontSize = 14.sp, fontWeight = FontWeight.Medium, color = EiseniaGreenDark)
+                                    Text(stringResource(row.doseRes), fontSize = 10.sp, color = EiseniaGray)
                                 }
                             }
                             Column(modifier = Modifier.width(130.dp)) {
-                                Text(row.frequency, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = EiseniaBrown)
+                                Text(stringResource(row.frequencyRes), fontSize = 13.sp, fontWeight = FontWeight.Medium, color = EiseniaBrown)
                                 Spacer(Modifier.height(3.dp))
-                                LevelChip(row.level)
+                                LevelChip(row.levelRes)
                             }
                         }
                     }
@@ -483,16 +490,16 @@ fun FrequencyScreen(
                     Icon(Icons.Filled.Info, null, tint = AmberStrong, modifier = Modifier.size(22.dp))
                     Spacer(Modifier.width(12.dp))
                     Column {
-                        Text("Pro-tip del Huerto", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = AmberText)
+                        Text(stringResource(R.string.ug_pro_tip), fontWeight = FontWeight.Bold, fontSize = 14.sp, color = AmberText)
                         Spacer(Modifier.height(2.dp))
-                        Text(guide.proTip, fontSize = 12.sp, color = EiseniaGray, lineHeight = 17.sp)
+                        Text(stringResource(guide.proTipRes), fontSize = 12.sp, color = EiseniaGray, lineHeight = 17.sp)
                     }
                 }
 
                 // Recordatorio
                 Spacer(Modifier.height(22.dp))
                 PrimaryButton(
-                    "Configurar recordatorio",
+                    stringResource(R.string.ug_set_reminder),
                     onClick = {
                         val id = "rec-${method.id}"
                         val exists = AlertStore.extraTasks.any { it.id == id }
@@ -501,16 +508,17 @@ fun FrequencyScreen(
                                 TaskItem(
                                     id = id,
                                     compostaId = compostaIdFor(method),
-                                    title = "Aplicar composta a tus plantas",
-                                    whenLabel = guide.reminderWhen,
-                                    today = false
+                                    title = "",
+                                    whenLabel = "",
+                                    today = false,
+                                    titleRes = R.string.ug_reminder_title,
+                                    whenRes = guide.reminderWhenRes
                                 )
                             )
                         }
                         scope.launch {
                             snackbar.showSnackbar(
-                                if (exists) "Ya tienes un recordatorio para esta composta."
-                                else "Recordatorio creado. Te avisaremos 2 días antes."
+                                if (exists) msgReminderExists else msgReminderCreated
                             )
                         }
                     },
@@ -518,7 +526,7 @@ fun FrequencyScreen(
                 )
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    "Te avisaremos 2 días antes de cada aplicación.",
+                    stringResource(R.string.ug_reminder_note),
                     fontSize = 12.sp, fontStyle = FontStyle.Italic, color = EiseniaGray,
                     textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()
                 )
@@ -528,25 +536,25 @@ fun FrequencyScreen(
     }
 }
 
-private fun categoryIcon(category: String): ImageVector = when (category) {
-    "Hortalizas" -> Icons.Filled.Eco
-    "Flores" -> Icons.Filled.LocalFlorist
-    "Hierbas aromáticas" -> Icons.Filled.Grass
-    "Plantas de maceta" -> Icons.Filled.Spa
-    "Árboles" -> Icons.Filled.Park
-    "Césped" -> Icons.Filled.Landscape
+private fun categoryIcon(@StringRes category: Int): ImageVector = when (category) {
+    R.string.ug_cat_veg -> Icons.Filled.Eco
+    R.string.ug_cat_flowers -> Icons.Filled.LocalFlorist
+    R.string.ug_cat_herbs -> Icons.Filled.Grass
+    R.string.ug_cat_pots -> Icons.Filled.Spa
+    R.string.ug_cat_trees -> Icons.Filled.Park
+    R.string.ug_cat_lawn -> Icons.Filled.Landscape
     else -> Icons.Filled.Eco
 }
 
 @Composable
-private fun LevelChip(level: String) {
+private fun LevelChip(@StringRes level: Int) {
     val (bg, fg) = when (level) {
-        "Intenso" -> EiseniaGreen to Color.White
-        "Medio" -> EiseniaGreenLight to EiseniaGreen
+        R.string.ug_level_intense -> EiseniaGreen to Color.White
+        R.string.ug_level_medium -> EiseniaGreenLight to EiseniaGreen
         else -> EiseniaLine to EiseniaGray
     }
     Text(
-        level, fontSize = 10.sp, fontWeight = FontWeight.Medium, color = fg,
+        stringResource(level), fontSize = 10.sp, fontWeight = FontWeight.Medium, color = fg,
         modifier = Modifier
             .clip(CircleShape)
             .background(bg)

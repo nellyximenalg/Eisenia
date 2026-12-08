@@ -123,7 +123,7 @@ fun EiseniaTextField(
                         IconButton(onClick = { visible = !visible }) {
                             Icon(
                                 if (visible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
-                                contentDescription = "Mostrar u ocultar contraseña"
+                                contentDescription = stringResource(R.string.pw_toggle_desc)
                             )
                         }
                     }

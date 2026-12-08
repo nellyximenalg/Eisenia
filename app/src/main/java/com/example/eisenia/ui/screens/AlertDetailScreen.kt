@@ -28,6 +28,8 @@ import com.example.eisenia.ui.components.EiseniaBottomBar
 import com.example.eisenia.ui.components.EiseniaTopBar
 import com.example.eisenia.ui.components.OutlineButton
 import com.example.eisenia.ui.components.PrimaryButton
+import androidx.compose.ui.res.stringResource
+import com.example.eisenia.R
 import com.example.eisenia.ui.theme.*
 
 @Composable
@@ -53,7 +55,7 @@ fun AlertDetailScreen(
 
     Scaffold(
         containerColor = EiseniaBg,
-        topBar = { EiseniaTopBar("Detalle de la alerta", onBack) },
+        topBar = { EiseniaTopBar(stringResource(R.string.ad_title), onBack) },
         bottomBar = { EiseniaBottomBar(selectedIndex = 2, onDashboard = onDashboard) }
     ) { padding ->
         Column(
@@ -83,7 +85,7 @@ fun AlertDetailScreen(
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            s.chipText,
+                            stringResource(s.chipTextRes),
                             fontSize = 11.sp, color = s.chipFg,
                             modifier = Modifier
                                 .clip(CircleShape)
@@ -128,7 +130,7 @@ fun AlertDetailScreen(
             Spacer(Modifier.height(24.dp))
 
             PrimaryButton(
-                text = "Ver estado de la composta",
+                text = stringResource(R.string.ad_view_status),
                 onClick = { onOpenCompost(item.compostaId) }
             )
 
@@ -145,7 +147,7 @@ fun AlertDetailScreen(
             if (item.type != AlertType.DONE) {
                 Spacer(Modifier.height(12.dp))
                 OutlineButton(
-                    text = "Marcar como completada",
+                    text = stringResource(R.string.ad_mark_done),
                     leadingIcon = Icons.Filled.CheckCircle,
                     onClick = {
                         AlertStore.markDone(item.id)

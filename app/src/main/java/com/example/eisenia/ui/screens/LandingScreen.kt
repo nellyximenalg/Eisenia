@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -39,13 +40,13 @@ fun LandingScreen(onRegister: () -> Unit, onLogin: () -> Unit, onTerms: () -> Un
     ) {
         Image(
             painter = painterResource(R.drawable.logo_eisenia),
-            contentDescription = "Logo",
+            contentDescription = stringResource(R.string.ld_logo_desc),
             modifier = Modifier.size(110.dp).clip(RoundedCornerShape(28.dp))
         )
         Spacer(Modifier.height(8.dp))
         Text("Eisenia", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = EiseniaGreen)
         Text(
-            "Tu compañero inteligente para un compostaje sostenible.",
+            stringResource(R.string.ld_tagline),
             textAlign = TextAlign.Center, color = EiseniaGray, fontSize = 14.sp
         )
         Spacer(Modifier.height(20.dp))
@@ -56,19 +57,19 @@ fun LandingScreen(onRegister: () -> Unit, onLogin: () -> Unit, onTerms: () -> Un
             modifier = Modifier.fillMaxWidth().height(210.dp).clip(RoundedCornerShape(24.dp))
         )
         Spacer(Modifier.height(20.dp))
-        Text("¡Bienvenido a la comunidad!", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
+        Text(stringResource(R.string.ld_welcome), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
         Spacer(Modifier.height(8.dp))
         Text(
-            "Transforma tus residuos orgánicos en vida. Gestiona, monitorea y aprende el arte del compostaje desde tu móvil.",
+            stringResource(R.string.ld_intro),
             textAlign = TextAlign.Center, color = EiseniaGray, fontSize = 14.sp
         )
         Spacer(Modifier.height(28.dp))
-        PrimaryButton("Registrarse", onClick = onRegister, leadingIcon = Icons.Filled.PersonAdd)
+        PrimaryButton(stringResource(R.string.ld_register), onClick = onRegister, leadingIcon = Icons.Filled.PersonAdd)
         Spacer(Modifier.height(12.dp))
-        OutlineButton("Iniciar Sesión", onClick = onLogin, leadingIcon = Icons.AutoMirrored.Filled.Login)
+        OutlineButton(stringResource(R.string.ld_login), onClick = onLogin, leadingIcon = Icons.AutoMirrored.Filled.Login)
         Spacer(Modifier.height(20.dp))
         Text(
-            "TÉRMINOS Y CONDICIONES", fontSize = 12.sp, color = EiseniaGray,
+            stringResource(R.string.ld_terms), fontSize = 12.sp, color = EiseniaGray,
             fontWeight = FontWeight.Medium,
             modifier = Modifier.clickable { onTerms() }
         )

@@ -28,6 +28,7 @@ import com.example.eisenia.ui.components.EiseniaBottomBar
 import com.example.eisenia.ui.components.EiseniaTextField
 import com.example.eisenia.ui.components.EiseniaTopBar
 import com.example.eisenia.ui.components.PrimaryButton
+import androidx.compose.ui.res.stringResource
 import com.example.eisenia.ui.theme.*
 import java.time.Instant
 import java.time.LocalDate
@@ -42,9 +43,11 @@ fun ConfigScreen(
     onFinish: (name: String, startMillis: Long, location: String) -> Unit,
     onDiscard: () -> Unit
 ) {
-    var name by remember { mutableStateOf("Mi Composta") }
+    val defaultName = stringResource(R.string.cf_default_name)
+    val defaultLocation = stringResource(R.string.cf_default_location)
+    var name by remember { mutableStateOf(defaultName) }
     var date by remember { mutableStateOf(LocalDate.now().toString()) }
-    var location by remember { mutableStateOf("Balcón Principal") }
+    var location by remember { mutableStateOf(defaultLocation) }
     var expanded by remember { mutableStateOf(true) }
 
     var showDatePicker by remember { mutableStateOf(false) }
@@ -52,7 +55,7 @@ fun ConfigScreen(
 
     Scaffold(
         containerColor = EiseniaBg,
-        topBar = { EiseniaTopBar("Configuración de Composta", onBack) },
+        topBar = { EiseniaTopBar(stringResource(R.string.cf_title), onBack) },
         bottomBar = { EiseniaBottomBar(selectedIndex = 0, onDashboard = onDashboard) }
     ) { padding ->
         Column(
@@ -73,21 +76,21 @@ fun ConfigScreen(
                     .border(3.dp, EiseniaSoftGreenBorder, CircleShape)
             )
             Spacer(Modifier.height(12.dp))
-            Text("Detalles del Proceso", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = EiseniaGreenDark)
+            Text(stringResource(R.string.cf_details), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = EiseniaGreenDark)
             Text(
-                "Personaliza tu espacio de compostaje para un mejor seguimiento.",
+                stringResource(R.string.cf_subtitle),
                 fontSize = 13.sp, color = EiseniaGray, textAlign = TextAlign.Center
             )
             Spacer(Modifier.height(20.dp))
 
-            EiseniaTextField("Nombre de composta", name, { name = it }, "Mi Composta", Icons.Filled.Eco)
+            EiseniaTextField(stringResource(R.string.cf_field_name), name, { name = it }, defaultName, Icons.Filled.Eco)
             Spacer(Modifier.height(12.dp))
             EiseniaTextField(
-                "Fecha de inicio", date, {}, "AAAA-MM-DD", Icons.Filled.CalendarMonth,
+                stringResource(R.string.cf_field_date), date, {}, stringResource(R.string.cf_date_hint), Icons.Filled.CalendarMonth,
                 onClick = { showDatePicker = true }
             )
             Spacer(Modifier.height(12.dp))
-            EiseniaTextField("Ubicación", location, { location = it }, "Balcón Principal", Icons.Filled.LocationOn)
+            EiseniaTextField(stringResource(R.string.cf_field_location), location, { location = it }, defaultLocation, Icons.Filled.LocationOn)
             Spacer(Modifier.height(16.dp))
 
             // Método seleccionado (viene de la pantalla anterior)
@@ -104,7 +107,7 @@ fun ConfigScreen(
                 ) {
                     Icon(Icons.Filled.Info, null, tint = EiseniaGreen)
                     Spacer(Modifier.width(10.dp))
-                    Text("Método Seleccionado", fontWeight = FontWeight.Medium, color = EiseniaBrown, modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.cf_method), fontWeight = FontWeight.Medium, color = EiseniaBrown, modifier = Modifier.weight(1f))
                     Icon(
                         if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
                         null, tint = EiseniaGray
@@ -124,9 +127,9 @@ fun ConfigScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(method.title, fontWeight = FontWeight.Bold, color = EiseniaBrown)
+                            Text(stringResource(method.titleRes), fontWeight = FontWeight.Bold, color = EiseniaBrown)
                             Text(
-                                "Activo", fontSize = 11.sp, color = EiseniaGreen,
+                                stringResource(R.string.cf_active), fontSize = 11.sp, color = EiseniaGreen,
                                 modifier = Modifier
                                     .clip(CircleShape)
                                     .border(1.dp, EiseniaGreen, CircleShape)
@@ -134,7 +137,7 @@ fun ConfigScreen(
                             )
                         }
                         Spacer(Modifier.height(6.dp))
-                        Text(method.detail, fontSize = 13.sp, color = EiseniaGray)
+                        Text(stringResource(method.detailRes), fontSize = 13.sp, color = EiseniaGray)
                     }
                 }
             }
@@ -154,20 +157,20 @@ fun ConfigScreen(
                 ) { Icon(Icons.Filled.CheckCircle, null, tint = EiseniaGreen, modifier = Modifier.size(20.dp)) }
                 Spacer(Modifier.width(12.dp))
                 Column {
-                    Text("Consejo de ubicación", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = EiseniaBrown)
+                    Text(stringResource(R.string.cf_tip_title), fontWeight = FontWeight.Bold, fontSize = 14.sp, color = EiseniaBrown)
                     Text(
-                        "Mantén tu composta en un lugar sombreado y con ventilación para evitar olores y mantener la humedad óptima.",
+                        stringResource(R.string.cf_tip_text),
                         fontSize = 12.sp, color = EiseniaGray
                     )
                 }
             }
 
             Spacer(Modifier.height(24.dp))
-            PrimaryButton("CREAR COMPOSTA", onClick = {
+            PrimaryButton(stringResource(R.string.cf_create), onClick = {
                 val startMillis = runCatching {
                     LocalDate.parse(date).atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
                 }.getOrDefault(System.currentTimeMillis())
-                onFinish(name.trim().ifBlank { "Mi Composta" }, startMillis, location.trim())
+                onFinish(name.trim().ifBlank { defaultName }, startMillis, location.trim())
             })
             Spacer(Modifier.height(14.dp))
             Row(
@@ -176,7 +179,7 @@ fun ConfigScreen(
             ) {
                 Icon(Icons.Filled.Delete, null, tint = EiseniaBrown, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Eliminar Borrador", color = EiseniaBrown, fontSize = 14.sp)
+                Text(stringResource(R.string.cf_discard), color = EiseniaBrown, fontSize = 14.sp)
             }
             Spacer(Modifier.height(24.dp))
         }
@@ -195,11 +198,11 @@ fun ConfigScreen(
                             .toString()   // formato AAAA-MM-DD
                     }
                     showDatePicker = false
-                }) { Text("Aceptar", color = EiseniaGreen) }
+                }) { Text(stringResource(R.string.cf_accept), color = EiseniaGreen) }
             },
             dismissButton = {
                 TextButton(onClick = { showDatePicker = false }) {
-                    Text("Cancelar", color = EiseniaGray)
+                    Text(stringResource(R.string.lg_cancel), color = EiseniaGray)
                 }
             }
         ) {

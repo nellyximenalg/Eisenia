@@ -50,6 +50,8 @@ import com.example.eisenia.ui.theme.*
 import java.util.Locale
 import com.example.eisenia.ui.components.LocalMainNav
 import kotlin.math.roundToInt
+import androidx.compose.ui.res.stringResource
+import androidx.annotation.StringRes
 
 private val HumidityBlue = Color(0xFF3B82F6)
 private val TempRed = Color(0xFFD9534F)
@@ -139,7 +141,7 @@ private fun PortraitMonitor(
 
     Scaffold(
         containerColor = EiseniaBg,
-        topBar = { EiseniaTopBar("Monitoreo en Tiempo Real", onBack) },
+        topBar = { EiseniaTopBar(stringResource(R.string.mon_title), onBack) },
         bottomBar = { EiseniaBottomBar(selectedIndex = 0, onDashboard = onDashboard) }
     ) { padding ->
         Column(
@@ -163,13 +165,13 @@ private fun PortraitMonitor(
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    if (sensorOnline) "Sensor Eisenia v2 Conectado"
+                    if (sensorOnline) stringResource(R.string.mon_connected)
                     else androidx.compose.ui.res.stringResource(R.string.sn_banner_offline),
                     color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Medium,
                     modifier = Modifier.weight(1f)
                 )
                 if (sensorOnline) {
-                    Text("SEÑAL: ${info.signal}%", color = Color.White, fontSize = 10.sp)
+                    Text(stringResource(R.string.mon_signal, info.signal), color = Color.White, fontSize = 10.sp)
                     Spacer(Modifier.width(6.dp))
                     Icon(Icons.Filled.SignalCellularAlt, null, tint = Color.White, modifier = Modifier.size(16.dp))
                 }
@@ -179,7 +181,7 @@ private fun PortraitMonitor(
             Box {
                 Image(
                     painter = painterResource(R.drawable.monitor_sensor),
-                    contentDescription = "Sensor Eisenia",
+                    contentDescription = stringResource(R.string.mon_sensor_desc),
                     contentScale = ContentScale.FillWidth,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -202,7 +204,7 @@ private fun PortraitMonitor(
                 ) {
                     SensorStatusCard(
                         icon = Icons.Filled.Thermostat, iconBg = EiseniaSoftRed, iconTint = TempRed,
-                        title = "TEMPERATURA",
+                        title = stringResource(R.string.sensor_temp_caps),
                         value = String.format(Locale.US, "%.1f", composta.temp), unit = "°C",
                         ok = composta.tempOk, trend = trendOf(composta.tempSeries),
                         modifier = Modifier.weight(1f).fillMaxHeight(),
@@ -210,7 +212,7 @@ private fun PortraitMonitor(
                     )
                     SensorStatusCard(
                         icon = Icons.Filled.WaterDrop, iconBg = EiseniaSoftBlue, iconTint = HumidityBlue,
-                        title = "HUMEDAD",
+                        title = stringResource(R.string.sensor_humidity_caps),
                         value = composta.humidity.toString(), unit = "%",
                         ok = composta.humidityOk, trend = trendOf(composta.humiditySeries),
                         modifier = Modifier.weight(1f).fillMaxHeight(),
@@ -225,12 +227,12 @@ private fun PortraitMonitor(
                 ) {
                     Icon(Icons.Filled.ScreenRotation, null, tint = EiseniaGray, modifier = Modifier.size(14.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Toca un sensor para verlo en horizontal", fontSize = 11.sp, color = EiseniaGray)
+                    Text(stringResource(R.string.mon_tap_hint), fontSize = 11.sp, color = EiseniaGray)
                 }
 
                 // Histórico 24h con las dos líneas
                 Spacer(Modifier.height(20.dp))
-                Text("Histórico (24h)", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
+                Text(stringResource(R.string.mon_history_24), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
                 Spacer(Modifier.height(12.dp))
                 Column(
                     modifier = Modifier
@@ -240,7 +242,7 @@ private fun PortraitMonitor(
                         .padding(16.dp)
                 ) {
                     Text(
-                        "Seguimiento de las últimas mediciones enviadas por el dispositivo.",
+                        stringResource(R.string.mon_history_text),
                         fontSize = 12.sp, color = EiseniaGray
                     )
                     Spacer(Modifier.height(12.dp))
@@ -257,15 +259,15 @@ private fun PortraitMonitor(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.Center
                     ) {
-                        LegendDot(EiseniaSalmon, "Temperatura (°C)")
+                        LegendDot(EiseniaSalmon, stringResource(R.string.mon_legend_temp))
                         Spacer(Modifier.width(16.dp))
-                        LegendDot(EiseniaGreen, "Humedad (%)")
+                        LegendDot(EiseniaGreen, stringResource(R.string.mon_legend_hum))
                     }
                 }
 
                 // Estado de la composta
                 Spacer(Modifier.height(20.dp))
-                Text("Estado de la Composta", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
+                Text(stringResource(R.string.mon_compost_state), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
                 Spacer(Modifier.height(12.dp))
                 Row(
                     modifier = Modifier
@@ -291,9 +293,9 @@ private fun PortraitMonitor(
                     }
                     Spacer(Modifier.width(12.dp))
                     Column {
-                        Text("Recomendación Actual", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = EiseniaBrown)
+                        Text(stringResource(R.string.mon_rec_title), fontWeight = FontWeight.Bold, fontSize = 14.sp, color = EiseniaBrown)
                         Spacer(Modifier.height(4.dp))
-                        Text(info.recommendation, fontSize = 13.sp, color = EiseniaGray, lineHeight = 19.sp)
+                        Text(stringResource(info.recommendation), fontSize = 13.sp, color = EiseniaGray, lineHeight = 19.sp)
                     }
                 }
 
@@ -315,8 +317,8 @@ private fun PortraitMonitor(
                     }
                     Spacer(Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Batería del Sensor", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = EiseniaBrown)
-                        Text("MODELO: EISENIA PROBE X1", fontSize = 10.sp, color = EiseniaGray)
+                        Text(stringResource(R.string.mon_battery), fontWeight = FontWeight.Bold, fontSize = 14.sp, color = EiseniaBrown)
+                        Text(stringResource(R.string.mon_model), fontSize = 10.sp, color = EiseniaGray)
                     }
                     Icon(Icons.Filled.Info, null, tint = EiseniaGray)
                 }
@@ -377,10 +379,10 @@ private fun LandscapeMonitor(
                 modifier = Modifier.size(44.dp).clip(RoundedCornerShape(12.dp))
             )
             Spacer(Modifier.height(8.dp))
-            RailItem(Icons.Filled.Dashboard, "Dashboard", selected = true, onClick = onDashboard)
-            RailItem(Icons.Filled.MenuBook, "Bitácora", selected = false, onClick = mainNav.onLog)
-            RailItem(Icons.Filled.Notifications, "Alertas", selected = false, onClick = mainNav.onAlerts)
-            RailItem(Icons.Filled.Person, "Perfil", selected = false, onClick = mainNav.onProfile)
+            RailItem(Icons.Filled.Dashboard, stringResource(R.string.nav_dashboard), selected = true, onClick = onDashboard)
+            RailItem(Icons.Filled.MenuBook, stringResource(R.string.nav_log), selected = false, onClick = mainNav.onLog)
+            RailItem(Icons.Filled.Notifications, stringResource(R.string.nav_alerts), selected = false, onClick = mainNav.onAlerts)
+            RailItem(Icons.Filled.Person, stringResource(R.string.nav_profile), selected = false, onClick = mainNav.onProfile)
         }
 
         // Contenido
@@ -393,9 +395,9 @@ private fun LandscapeMonitor(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Atrás")
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
                 }
-                Text("Monitoreo en Tiempo Real", fontSize = 22.sp, fontWeight = FontWeight.Medium, color = EiseniaBrown)
+                Text(stringResource(R.string.mon_title), fontSize = 22.sp, fontWeight = FontWeight.Medium, color = EiseniaBrown)
             }
             Spacer(Modifier.height(8.dp))
 
@@ -406,7 +408,7 @@ private fun LandscapeMonitor(
                 verticalAlignment = Alignment.Top
             ) {
                 Column {
-                    Text("PARÁMETRO ACTIVO", fontSize = 10.sp, color = EiseniaGray, letterSpacing = 1.sp)
+                    Text(stringResource(R.string.mon_param_active), fontSize = 10.sp, color = EiseniaGray, letterSpacing = 1.sp)
                     Spacer(Modifier.height(6.dp))
                     ParamSelector(selected = param, onSelect = onParam)
                 }
@@ -421,14 +423,14 @@ private fun LandscapeMonitor(
                     ) {
                         Box(Modifier.size(8.dp).clip(CircleShape).background(EiseniaGreen))
                         Spacer(Modifier.width(6.dp))
-                        Text("Sensor Eisenia v2 · Conectado", fontSize = 12.sp, color = EiseniaGreenDark)
+                        Text(stringResource(R.string.mon_connected_dot), fontSize = 12.sp, color = EiseniaGreenDark)
                     }
                     Spacer(Modifier.height(4.dp))
-                    Text("Última lectura: ${info.lastReading}", fontSize = 11.sp, color = EiseniaGray)
+                    Text(stringResource(R.string.mon_last_reading, info.lastReadingMin), fontSize = 11.sp, color = EiseniaGray)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Filled.Sync, null, tint = EiseniaGreen, modifier = Modifier.size(12.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Datos sincronizados", fontSize = 11.sp, color = EiseniaGreen, fontWeight = FontWeight.Medium)
+                        Text(stringResource(R.string.mon_synced), fontSize = 11.sp, color = EiseniaGreen, fontWeight = FontWeight.Medium)
                     }
                 }
             }
@@ -474,10 +476,10 @@ private fun LandscapeMonitor(
                             Spacer(Modifier.width(10.dp))
                             Column {
                                 Text(
-                                    if (isTemp) "Temperatura" else "Humedad",
+                                    stringResource(if (isTemp) R.string.mon_temperature else R.string.mon_humidity),
                                     fontWeight = FontWeight.Bold, fontSize = 16.sp, color = EiseniaBrown
                                 )
-                                Text("Sensor Principal", fontSize = 12.sp, color = EiseniaGray)
+                                Text(stringResource(R.string.mon_main_sensor), fontSize = 12.sp, color = EiseniaGray)
                             }
                         }
                         Spacer(Modifier.height(12.dp))
@@ -489,7 +491,7 @@ private fun LandscapeMonitor(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             StatusChip(ok)
                             Spacer(Modifier.width(8.dp))
-                            Text("TENDENCIA: $trend", fontSize = 9.sp, color = EiseniaGray)
+                            Text(stringResource(R.string.mon_trend, stringResource(trend)), fontSize = 9.sp, color = EiseniaGray)
                         }
                     }
                 }
@@ -508,7 +510,7 @@ private fun LandscapeMonitor(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            if (isTemp) "Historial de Temperatura" else "Historial de Humedad",
+                            stringResource(if (isTemp) R.string.mon_history_temp else R.string.mon_history_hum),
                             fontSize = 20.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown,
                             modifier = Modifier.weight(1f)
                         )
@@ -516,9 +518,9 @@ private fun LandscapeMonitor(
                     }
                     Spacer(Modifier.height(12.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        StatBox("Mínima", "$minV $unit", EiseniaBrown, Modifier.weight(1f))
-                        StatBox("Máxima", "$maxV $unit", EiseniaBrown, Modifier.weight(1f))
-                        StatBox("Promedio", "$avgV $unit", EiseniaGreen, Modifier.weight(1f))
+                        StatBox(stringResource(R.string.mon_min), "$minV $unit", EiseniaBrown, Modifier.weight(1f))
+                        StatBox(stringResource(R.string.mon_max), "$maxV $unit", EiseniaBrown, Modifier.weight(1f))
+                        StatBox(stringResource(R.string.mon_avg), "$avgV $unit", EiseniaGreen, Modifier.weight(1f))
                     }
                     Spacer(Modifier.height(14.dp))
                     MonitorChart(
@@ -572,7 +574,7 @@ private fun ParamSelector(selected: Int, onSelect: (Int) -> Unit) {
             .border(1.dp, EiseniaLine, shape)
             .padding(4.dp)
     ) {
-        listOf(Icons.Filled.Thermostat to "Temperatura", Icons.Filled.WaterDrop to "Humedad")
+        listOf(Icons.Filled.Thermostat to stringResource(R.string.mon_temperature), Icons.Filled.WaterDrop to stringResource(R.string.mon_humidity))
             .forEachIndexed { i, (icon, label) ->
                 val sel = i == selected
                 Row(
@@ -648,7 +650,7 @@ private fun SensorStatusCard(
     value: String,
     unit: String,
     ok: Boolean,
-    trend: String,
+    @StringRes trend: Int,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
@@ -684,7 +686,7 @@ private fun SensorStatusCard(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(6.dp).clip(CircleShape).background(EiseniaGray))
             Spacer(Modifier.width(6.dp))
-            Text("TENDENCIA: $trend", fontSize = 9.sp, color = EiseniaGray)
+            Text(stringResource(R.string.mon_trend, stringResource(trend)), fontSize = 9.sp, color = EiseniaGray)
         }
     }
 }
@@ -693,7 +695,7 @@ private fun SensorStatusCard(
 private fun StatusChip(ok: Boolean) {
     val c = if (ok) EiseniaGreen else EiseniaSalmon
     Text(
-        if (ok) "Óptimo" else "Atención",
+        stringResource(if (ok) R.string.mon_optimal else R.string.mon_attention),
         fontSize = 10.sp,
         color = c,
         modifier = Modifier
@@ -792,21 +794,30 @@ private fun MonitorChart(
 // ─────────────────────────────────────────────────────────────
 //  Datos de ejemplo derivados de cada composta
 // ─────────────────────────────────────────────────────────────
-private fun trendOf(values: List<Float>): String {
+@StringRes
+private fun trendOf(values: List<Float>): Int {
     val d = values.last() - values.first()
     return when {
-        d > 1f -> "SUBIENDO"
-        d < -1f -> "BAJANDO"
-        else -> "ESTABLE"
+        d > 1f -> R.string.mon_trend_up
+        d < -1f -> R.string.mon_trend_down
+        else -> R.string.mon_trend_stable
     }
 }
 
 // range: 0 = 1H, 1 = 6H, 2 = 24H, 3 = 7D
-private fun xLabelsFor(range: Int): List<String> = when (range) {
-    0 -> listOf("-60m", "-50m", "-40m", "-30m", "-20m", "-10m", "Ahora")
-    1 -> listOf("-6h", "-5h", "-4h", "-3h", "-2h", "-1h", "Ahora")
-    2 -> listOf("08:00", "10:00", "12:00", "14:00", "16:00", "18:00", "20:00")
-    else -> listOf("Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom")
+@Composable
+private fun xLabelsFor(range: Int): List<String> {
+    val now = stringResource(R.string.mon_now)
+    return when (range) {
+        0 -> listOf("-60m", "-50m", "-40m", "-30m", "-20m", "-10m", now)
+        1 -> listOf("-6h", "-5h", "-4h", "-3h", "-2h", "-1h", now)
+        2 -> listOf("08:00", "10:00", "12:00", "14:00", "16:00", "18:00", "20:00")
+        else -> listOf(
+            stringResource(R.string.mon_day1), stringResource(R.string.mon_day2), stringResource(R.string.mon_day3),
+            stringResource(R.string.mon_day4), stringResource(R.string.mon_day5), stringResource(R.string.mon_day6),
+            stringResource(R.string.mon_day7)
+        )
+    }
 }
 
 private fun seriesFor(base: List<Float>, range: Int, amp: Float): List<Float> {

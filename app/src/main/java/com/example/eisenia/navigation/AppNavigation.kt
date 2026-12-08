@@ -272,7 +272,6 @@ fun AppNavigation() {
                     onAchievements = { nav.navigate(Routes.ACHIEVEMENTS) },
                     onPreferences = { nav.navigate(Routes.PREFERENCES) },
                     onHelp = { nav.navigate(Routes.HELP) },
-                    onRateApp = { nav.navigate(Routes.RATE_APP) },
                     onLogout = { AuthManager.signOut(); goToLanding() }
                 )
             }
@@ -302,7 +301,6 @@ fun AppNavigation() {
             composable(Routes.ACHIEVEMENTS) { AchievementsScreen(onBack = { nav.popBackStack() }) }
             composable(Routes.PREFERENCES) { PreferencesScreen(onBack = { nav.popBackStack() }) }
             composable(Routes.HELP) { HelpScreen(onBack = { nav.popBackStack() }) }
-            composable(Routes.RATE_APP) { RateAppScreen(onBack = { nav.popBackStack() }) }
 
             // ───────── Alertas ─────────
             composable(Routes.ALERTS) {

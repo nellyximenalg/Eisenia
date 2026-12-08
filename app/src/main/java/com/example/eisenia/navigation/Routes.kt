@@ -71,6 +71,4 @@ object Routes {
     const val ACHIEVEMENTS = "profile/achievements"
     const val PREFERENCES = "profile/preferences"
     const val HELP = "profile/help"
-
-    const val RATE_APP = "rate_app"
 }

@@ -36,6 +36,8 @@ import androidx.compose.ui.unit.sp
 import com.example.eisenia.ui.components.EiseniaBottomBar
 import com.example.eisenia.ui.components.EiseniaTopBar
 import com.example.eisenia.ui.components.OutlineButton
+import androidx.compose.ui.res.stringResource
+import com.example.eisenia.R
 import com.example.eisenia.ui.theme.*
 import java.util.Locale
 
@@ -56,7 +58,7 @@ fun StatusScreen(
 
     Scaffold(
         containerColor = EiseniaBg,
-        topBar = { EiseniaTopBar("Estado de mi Composta", onBack) },
+        topBar = { EiseniaTopBar(stringResource(R.string.cs_title), onBack) },
         bottomBar = { EiseniaBottomBar(selectedIndex = 0, onDashboard = onDashboard) }
     ) { padding ->
         Column(
@@ -71,9 +73,9 @@ fun StatusScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Estado General", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
+                Text(stringResource(R.string.cs_general), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
                 Text(
-                    "Fase ${composta.phase}", fontSize = 11.sp, color = EiseniaGreen,
+                    stringResource(R.string.cs_phase, stringResource(composta.phaseRes)), fontSize = 11.sp, color = EiseniaGreen,
                     modifier = Modifier
                         .clip(CircleShape)
                         .border(1.dp, EiseniaGreen, CircleShape)
@@ -113,14 +115,14 @@ fun StatusScreen(
                     }
                     Spacer(Modifier.width(14.dp))
                     Column {
-                        Text(composta.happyTitle, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = EiseniaGreenDark)
+                        Text(stringResource(composta.happyTitleRes), fontSize = 17.sp, fontWeight = FontWeight.Bold, color = EiseniaGreenDark)
                         Spacer(Modifier.height(2.dp))
-                        Text(composta.happyMessage, fontSize = 13.sp, color = EiseniaGray)
+                        Text(stringResource(composta.happyMessageRes), fontSize = 13.sp, color = EiseniaGray)
                     }
                 }
                 Spacer(Modifier.height(16.dp))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("PROGRESO DEL CICLO", fontSize = 11.sp, color = EiseniaGreenDark)
+                    Text(stringResource(R.string.cs_cycle_progress), fontSize = 11.sp, color = EiseniaGreenDark)
                     Text("${composta.completedPercent}%", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = EiseniaGreenDark)
                 }
                 Spacer(Modifier.height(6.dp))
@@ -135,9 +137,9 @@ fun StatusScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Filled.CalendarMonth, null, tint = EiseniaGray, modifier = Modifier.size(14.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("INICIADO: ${composta.startShort}", fontSize = 10.sp, color = EiseniaGray)
+                        Text(stringResource(R.string.cs_started, composta.startShort()), fontSize = 10.sp, color = EiseniaGray)
                     }
-                    Text("ESTIMADO: ${composta.endShort}", fontSize = 10.sp, color = EiseniaGray)
+                    Text(stringResource(R.string.cs_estimated, composta.endShort()), fontSize = 10.sp, color = EiseniaGray)
                 }
 
                 // Acceso a la guía (muestra el paso donde te quedaste)
@@ -155,9 +157,9 @@ fun StatusScreen(
                     Icon(Icons.Filled.MenuBook, null, tint = EiseniaGreen, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        if (savedStep >= totalSteps) "Repasar la guía paso a paso"
-                        else if (savedStep == 0) "Empezar guía · Paso 1 de $totalSteps"
-                        else "Continuar guía · Paso ${savedStep + 1} de $totalSteps",
+                        if (savedStep >= totalSteps) stringResource(R.string.guide_review)
+                        else if (savedStep == 0) stringResource(R.string.guide_start, totalSteps)
+                        else stringResource(R.string.cs_guide_continue, savedStep + 1, totalSteps),
                         fontSize = 13.sp, fontWeight = FontWeight.Medium, color = EiseniaGreenDark,
                         modifier = Modifier.weight(1f)
                     )
@@ -172,12 +174,12 @@ fun StatusScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Sensores en Vivo", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
+                Text(stringResource(R.string.cs_live_sensors), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
                 Row(
                     modifier = Modifier.clickable { onViewDetails() },
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Ver detalles", fontSize = 13.sp, color = EiseniaGray)
+                    Text(stringResource(R.string.cs_view_details), fontSize = 13.sp, color = EiseniaGray)
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = EiseniaGray)
                 }
             }
@@ -186,24 +188,24 @@ fun StatusScreen(
                 LiveSensorCard(
                     icon = Icons.Filled.Thermostat, iconTint = Color(0xFFD9534F),
                     value = String.format(Locale.US, "%.1f", composta.temp), unit = "°C",
-                    label = "TEMPERATURA", ok = composta.tempOk, showTrend = true,
+                    label = stringResource(R.string.sensor_temp_caps), ok = composta.tempOk, showTrend = true,
                     modifier = Modifier.weight(1f)
                 )
                 LiveSensorCard(
                     icon = Icons.Filled.WaterDrop, iconTint = BlueHumidity,
                     value = composta.humidity.toString(), unit = "%",
-                    label = "HUMEDAD", ok = composta.humidityOk, showTrend = false,
+                    label = stringResource(R.string.sensor_humidity_caps), ok = composta.humidityOk, showTrend = false,
                     modifier = Modifier.weight(1f)
                 )
             }
 
             // ───────── Historial reciente (solo temperatura y humedad) ─────────
             Spacer(Modifier.height(24.dp))
-            Text("Historial Reciente", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
+            Text(stringResource(R.string.cs_history), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ChartChip("TEMPERATURA", selected = chartTab == 0) { chartTab = 0 }
-                ChartChip("HUMEDAD", selected = chartTab == 1) { chartTab = 1 }
+                ChartChip(stringResource(R.string.sensor_temp_caps), selected = chartTab == 0) { chartTab = 0 }
+                ChartChip(stringResource(R.string.sensor_humidity_caps), selected = chartTab == 1) { chartTab = 1 }
             }
             Spacer(Modifier.height(12.dp))
             Column(
@@ -217,7 +219,7 @@ fun StatusScreen(
                     Icon(Icons.Filled.Timeline, null, tint = EiseniaGreen, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        if (chartTab == 0) "VARIACIÓN DE TEMPERATURA (24H)" else "VARIACIÓN DE HUMEDAD (24H)",
+                        stringResource(if (chartTab == 0) R.string.cs_var_temp else R.string.cs_var_hum),
                         fontSize = 11.sp, color = EiseniaBrown, fontWeight = FontWeight.Medium
                     )
                 }
@@ -238,7 +240,7 @@ fun StatusScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Próximas Tareas", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
+                Text(stringResource(R.string.cs_upcoming), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
                 Icon(Icons.Filled.History, null, tint = EiseniaGray)
             }
             Spacer(Modifier.height(12.dp))
@@ -259,13 +261,14 @@ fun StatusScreen(
                 Icon(Icons.Filled.Info, null, tint = EiseniaGreen, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(10.dp))
                 Column {
-                    Text("TIP DE EISENIA", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = EiseniaGreen)
+                    Text(stringResource(R.string.cs_tip), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = EiseniaGreen)
                     Spacer(Modifier.height(2.dp))
-                    Text("\"${composta.tip}\"", fontSize = 13.sp, fontStyle = FontStyle.Italic, color = EiseniaGray)
+                    Text("\"${stringResource(composta.tipRes)}\"", fontSize = 13.sp, fontStyle = FontStyle.Italic, color = EiseniaGray)
                 }
             }
 
-            if (composta.alert != null) {
+            val alertRes = composta.alertRes
+            if (alertRes != null) {
                 Spacer(Modifier.height(12.dp))
                 Row(
                     modifier = Modifier
@@ -278,14 +281,19 @@ fun StatusScreen(
                 ) {
                     Icon(Icons.Filled.Warning, null, tint = EiseniaDangerText, modifier = Modifier.size(22.dp))
                     Spacer(Modifier.width(10.dp))
-                    Text(composta.alert, fontSize = 13.sp, color = EiseniaDangerText)
+                    Text(stringResource(alertRes), fontSize = 13.sp, color = EiseniaDangerText)
                 }
             }
 
             // ───────── Última bitácora (tomada de tus notas) ─────────
             val lastNote = LogStore.latestFor(composta.id)
-            val lastText = if (lastNote != null) lastNote.text.ifBlank { lastNote.title } else composta.lastLog
-            val lastAgo = if (lastNote != null) relativeAgo(lastNote.timestamp) else composta.lastLogAgo
+            val lastText = if (lastNote != null) lastNote.text.ifBlank { lastNote.title } else stringResource(composta.lastLogRes)
+            val agoDays = composta.lastLogAgoDays
+            val lastAgo = if (lastNote != null) relativeAgo(lastNote.timestamp) else when {
+                agoDays == null -> stringResource(R.string.cd_no_notes)
+                agoDays == 1 -> stringResource(R.string.lg_ago_day)
+                else -> stringResource(R.string.lg_ago_days, agoDays)
+            }
             Spacer(Modifier.height(16.dp))
             Column(
                 modifier = Modifier
@@ -302,7 +310,7 @@ fun StatusScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Filled.History, null, tint = EiseniaBrown, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Última bitácora", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = EiseniaBrown)
+                        Text(stringResource(R.string.cs_last_log), fontWeight = FontWeight.Bold, fontSize = 14.sp, color = EiseniaBrown)
                     }
                     Text(lastAgo, fontSize = 11.sp, color = EiseniaGray)
                 }
@@ -317,7 +325,7 @@ fun StatusScreen(
                         .padding(12.dp)
                 )
                 Spacer(Modifier.height(12.dp))
-                OutlineButton("Añadir Nota Nueva", onClick = onAddNote)
+                OutlineButton(stringResource(R.string.cs_add_note), onClick = onAddNote)
             }
 
             // Solo las compostas que tú creaste se pueden eliminar
@@ -549,11 +557,11 @@ private fun UpcomingCard(task: UpcomingTask) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    task.category, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                    stringResource(task.categoryRes), fontSize = 11.sp, fontWeight = FontWeight.Bold,
                     color = if (task.urgent) EiseniaSalmon else EiseniaGray
                 )
                 Text(
-                    task.whenLabel, fontSize = 10.sp, color = EiseniaGray,
+                    stringResource(task.whenRes), fontSize = 10.sp, color = EiseniaGray,
                     modifier = Modifier
                         .clip(CircleShape)
                         .background(EiseniaSurface)
@@ -561,8 +569,8 @@ private fun UpcomingCard(task: UpcomingTask) {
                 )
             }
             Spacer(Modifier.height(2.dp))
-            Text(task.title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
-            Text(task.description, fontSize = 12.sp, color = EiseniaGray)
+            Text(stringResource(task.titleRes), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
+            Text(stringResource(task.descriptionRes), fontSize = 12.sp, color = EiseniaGray)
         }
     }
 }

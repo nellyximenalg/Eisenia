@@ -16,6 +16,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -55,12 +56,12 @@ fun RegisterSuccessScreen(onContinue: () -> Unit) {
         }
         Spacer(Modifier.height(48.dp))
         Text(
-            "¡Registro\nCompletado!", fontSize = 30.sp, fontWeight = FontWeight.ExtraBold,
+            stringResource(R.string.rs_title), fontSize = 30.sp, fontWeight = FontWeight.ExtraBold,
             color = EiseniaBrown, textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(12.dp))
         Text(
-            "Tu cuenta ha sido creada con éxito. Estás un paso más cerca de transformar tus residuos en vida para la tierra.",
+            stringResource(R.string.rs_text),
             color = EiseniaGray, textAlign = TextAlign.Center, fontSize = 15.sp
         )
         Spacer(Modifier.height(20.dp))
@@ -70,15 +71,15 @@ fun RegisterSuccessScreen(onContinue: () -> Unit) {
             border = BorderStroke(1.dp, EiseniaSoftRedBorder)
         ) {
             Text(
-                "BIENVENIDO A EISENIA", color = EiseniaSalmon, fontSize = 12.sp,
+                stringResource(R.string.rs_badge), color = EiseniaSalmon, fontSize = 12.sp,
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
             )
         }
         Spacer(Modifier.weight(1f))
-        PrimaryButton("CONTINUAR", onClick = onContinue)
+        PrimaryButton(stringResource(R.string.common_continue), onClick = onContinue)
         Spacer(Modifier.height(8.dp))
-        Text("sostenibilidad inteligente", fontSize = 11.sp, color = EiseniaGray)
+        Text(stringResource(R.string.rs_footer), fontSize = 11.sp, color = EiseniaGray)
         Spacer(Modifier.height(8.dp))
     }
 }

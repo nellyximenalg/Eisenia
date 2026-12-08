@@ -35,6 +35,7 @@ import com.example.eisenia.ui.components.EiseniaTopBar
 import com.example.eisenia.ui.components.OutlineButton
 import com.example.eisenia.ui.components.PrimaryButton
 import com.example.eisenia.ui.theme.*
+import androidx.compose.ui.res.stringResource
 
 @Composable
 fun CommunityScreen(
@@ -60,14 +61,14 @@ fun CommunityScreen(
     Scaffold(
         containerColor = EiseniaBg,
         // Misma barra que el resto de las pantallas (sin logo)
-        topBar = { EiseniaTopBar("Comunidad", onBack) },
+        topBar = { EiseniaTopBar(stringResource(R.string.ds_community), onBack) },
         bottomBar = { EiseniaBottomBar(selectedIndex = 0, onDashboard = onDashboard) },
         floatingActionButton = {
             // Distinto al "+" redondo verde del Dashboard: botón extendido, café y con lápiz
             ExtendedFloatingActionButton(
                 onClick = { showNewPost = true },
                 icon = { Icon(Icons.Filled.Edit, contentDescription = null) },
-                text = { Text("Nuevo hilo", fontWeight = FontWeight.Bold) },
+                text = { Text(stringResource(R.string.cm_new_thread), fontWeight = FontWeight.Bold) },
                 containerColor = Color(0xFF4A2C20),
                 contentColor = Color.White,
                 shape = RoundedCornerShape(20.dp)
@@ -90,7 +91,7 @@ fun CommunityScreen(
                     value = query,
                     onValueChange = { query = it },
                     modifier = Modifier.weight(1f),
-                    placeholder = { Text("Buscar en la comunidad...", color = EiseniaGray, fontSize = 14.sp) },
+                    placeholder = { Text(stringResource(R.string.cm_search), color = EiseniaGray, fontSize = 14.sp) },
                     leadingIcon = { Icon(Icons.Filled.Search, null, tint = EiseniaGray) },
                     singleLine = true,
                     shape = CircleShape,
@@ -121,9 +122,9 @@ fun CommunityScreen(
             ) {
                 Text(
                     when (section) {
-                        CommunitySection.CHAT -> "Hilos Populares"
-                        CommunitySection.SABER -> "Para aprender"
-                        CommunitySection.TRUEQUE -> "Trueques activos"
+                        CommunitySection.CHAT -> stringResource(R.string.cm_popular)
+                        CommunitySection.SABER -> stringResource(R.string.cm_to_learn)
+                        CommunitySection.TRUEQUE -> stringResource(R.string.cm_active_swaps)
                     },
                     fontSize = 16.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown
                 )
@@ -135,7 +136,7 @@ fun CommunityScreen(
                             .padding(4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Ver todos", fontSize = 13.sp, color = EiseniaGreen)
+                        Text(stringResource(R.string.cm_see_all), fontSize = 13.sp, color = EiseniaGreen)
                         Icon(
                             Icons.AutoMirrored.Filled.KeyboardArrowRight, null,
                             tint = EiseniaGreen, modifier = Modifier.size(18.dp)
@@ -152,7 +153,7 @@ fun CommunityScreen(
                 ) {
                     Icon(Icons.Filled.SearchOff, null, tint = EiseniaGray, modifier = Modifier.size(36.dp))
                     Spacer(Modifier.height(8.dp))
-                    Text("No encontramos resultados", fontSize = 14.sp, color = EiseniaGray)
+                    Text(stringResource(R.string.cm_no_results), fontSize = 14.sp, color = EiseniaGray)
                 }
             } else {
                 visible.forEach { post ->
@@ -207,7 +208,7 @@ private fun CommunityHero() {
     ) {
         Image(
             painter = painterResource(R.drawable.comunidad_banner),
-            contentDescription = "Comunidad Eisenia",
+            contentDescription = stringResource(R.string.cm_banner_desc),
             contentScale = ContentScale.Crop,
             modifier = Modifier.matchParentSize()
         )
@@ -227,10 +228,10 @@ private fun CommunityHero() {
                 .align(Alignment.BottomStart)
                 .padding(16.dp)
         ) {
-            Text("Creando Vida Juntos", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+            Text(stringResource(R.string.cm_banner_title), fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
             Spacer(Modifier.height(2.dp))
             Text(
-                "Comparte, aprende y crece con otros entusiastas del composteo.",
+                stringResource(R.string.cm_banner_text),
                 fontSize = 12.sp, color = Color.White.copy(alpha = 0.9f), lineHeight = 16.sp
             )
         }
@@ -252,18 +253,18 @@ private fun FilterButton(tags: List<String>, selected: String?, onSelect: (Strin
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                Icons.Filled.FilterList, contentDescription = "Filtrar",
+                Icons.Filled.FilterList, contentDescription = stringResource(R.string.cm_filter),
                 tint = if (active) Color.White else EiseniaGreen
             )
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
-                text = { Text("Todos") },
+                text = { Text(stringResource(R.string.cm_all)) },
                 onClick = { onSelect(null); open = false }
             )
             tags.forEach { tag ->
                 DropdownMenuItem(
-                    text = { Text(tag) },
+                    text = { Text(categoryLabel(tag)) },
                     onClick = { onSelect(tag); open = false }
                 )
             }
@@ -301,7 +302,7 @@ private fun SectionTabs(selected: CommunitySection, onSelect: (CommunitySection)
                 Icon(icon, null, tint = if (sel) Color.White else EiseniaGray, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    sec.label, fontSize = 13.sp,
+                    stringResource(sec.labelRes), fontSize = 13.sp,
                     color = if (sel) Color.White else EiseniaGray,
                     fontWeight = if (sel) FontWeight.Medium else FontWeight.Normal
                 )
@@ -331,15 +332,15 @@ private fun PostCard(post: CommunityPost, onOpen: () -> Unit) {
             AuthorAvatar(post.author, post.online)
             Spacer(Modifier.width(10.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(post.author, fontSize = 14.sp, color = EiseniaBrown, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(displayAuthor(post.author), fontSize = 14.sp, color = EiseniaBrown, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.Schedule, null, tint = EiseniaGray, modifier = Modifier.size(11.dp))
                     Spacer(Modifier.width(3.dp))
-                    Text(post.whenLabel, fontSize = 11.sp, color = EiseniaGray)
+                    Text(displayWhen(post.whenLabel), fontSize = 11.sp, color = EiseniaGray)
                 }
             }
             Text(
-                post.tag, fontSize = 10.sp, color = EiseniaGreen, fontWeight = FontWeight.Medium,
+                categoryLabel(post.tag), fontSize = 10.sp, color = EiseniaGreen, fontWeight = FontWeight.Medium,
                 modifier = Modifier
                     .clip(CircleShape)
                     .background(EiseniaGreenLight)
@@ -373,7 +374,7 @@ private fun PostCard(post: CommunityPost, onOpen: () -> Unit) {
             ) {
                 Icon(
                     if (liked) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-                    contentDescription = "Me gusta",
+                    contentDescription = stringResource(R.string.cm_like),
                     tint = if (liked) Color(0xFFD9534F) else EiseniaGray,
                     modifier = Modifier.size(18.dp)
                 )
@@ -389,7 +390,7 @@ private fun PostCard(post: CommunityPost, onOpen: () -> Unit) {
                     .padding(vertical = 2.dp, horizontal = 2.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(Icons.Filled.ChatBubbleOutline, contentDescription = "Ver respuestas", tint = EiseniaGray, modifier = Modifier.size(18.dp))
+                Icon(Icons.Filled.ChatBubbleOutline, contentDescription = stringResource(R.string.cm_view_replies), tint = EiseniaGray, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(4.dp))
                 Text("$replyCount", fontSize = 12.sp, color = EiseniaGray)
             }
@@ -401,7 +402,7 @@ private fun PostCard(post: CommunityPost, onOpen: () -> Unit) {
                     .clickable { sharePost(context, post) }
                     .padding(6.dp)
             ) {
-                Icon(Icons.Filled.Share, contentDescription = "Compartir", tint = EiseniaGray, modifier = Modifier.size(18.dp))
+                Icon(Icons.Filled.Share, contentDescription = stringResource(R.string.rd_share), tint = EiseniaGray, modifier = Modifier.size(18.dp))
             }
         }
     }
@@ -426,10 +427,10 @@ private fun NewcomerBanner() {
         ) { Icon(Icons.Filled.Groups, null, tint = EiseniaDangerText) }
         Spacer(Modifier.width(12.dp))
         Column {
-            Text("¿ERES NUEVO?", fontSize = 11.sp, color = EiseniaDangerText, letterSpacing = 1.sp)
+            Text(stringResource(R.string.cm_new_here), fontSize = 11.sp, color = EiseniaDangerText, letterSpacing = 1.sp)
             Spacer(Modifier.height(2.dp))
             Text(
-                "Únete al grupo de bienvenida y conoce a otros compostadores.",
+                stringResource(R.string.cm_welcome_group),
                 fontSize = 13.sp, color = EiseniaBrown, lineHeight = 18.sp
             )
         }
@@ -471,30 +472,30 @@ private fun NewPostSheet(
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 20.dp)
         ) {
-            Text("Nuevo hilo", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
-            Text("en ${section.label}", fontSize = 13.sp, color = EiseniaGray)
+            Text(stringResource(R.string.cm_new_thread), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
+            Text(stringResource(R.string.cm_in_section, stringResource(section.labelRes)), fontSize = 13.sp, color = EiseniaGray)
 
             Spacer(Modifier.height(18.dp))
-            Text("CATEGORÍA", fontSize = 11.sp, color = EiseniaBrown, letterSpacing = 1.sp)
+            Text(stringResource(R.string.cm_category_label), fontSize = 11.sp, color = EiseniaBrown, letterSpacing = 1.sp)
             Spacer(Modifier.height(8.dp))
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 section.categories.forEach { cat ->
-                    CategoryChip(cat, selected = cat == category) { category = cat }
+                    CategoryChip(categoryLabel(cat), selected = cat == category) { category = cat }
                 }
             }
             if (category == null) {
                 Spacer(Modifier.height(6.dp))
-                Text("Elige una categoría para poder publicar", fontSize = 11.sp, color = EiseniaSalmon)
+                Text(stringResource(R.string.cm_pick_category), fontSize = 11.sp, color = EiseniaSalmon)
             }
 
             Spacer(Modifier.height(16.dp))
             TextField(
                 value = title,
                 onValueChange = { title = it },
-                placeholder = { Text("Título", color = EiseniaGray) },
+                placeholder = { Text(stringResource(R.string.cm_hint_title), color = EiseniaGray) },
                 singleLine = true,
                 shape = RoundedCornerShape(16.dp),
                 colors = fieldColors,
@@ -505,7 +506,7 @@ private fun NewPostSheet(
             TextField(
                 value = body,
                 onValueChange = { body = it },
-                placeholder = { Text("Cuéntale a la comunidad...", color = EiseniaGray) },
+                placeholder = { Text(stringResource(R.string.cm_hint_body), color = EiseniaGray) },
                 minLines = 4,
                 maxLines = 8,
                 shape = RoundedCornerShape(16.dp),
@@ -516,9 +517,9 @@ private fun NewPostSheet(
 
             Spacer(Modifier.height(20.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlineButton("Cancelar", onClick = onDismiss, modifier = Modifier.weight(1f))
+                OutlineButton(stringResource(R.string.lg_cancel), onClick = onDismiss, modifier = Modifier.weight(1f))
                 PrimaryButton(
-                    "Publicar",
+                    stringResource(R.string.cm_publish),
                     onClick = { category?.let { onPublish(it, title.trim(), body.trim()) } },
                     enabled = canPublish,
                     modifier = Modifier.weight(1f)

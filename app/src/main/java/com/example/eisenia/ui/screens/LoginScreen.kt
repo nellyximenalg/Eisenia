@@ -65,7 +65,7 @@ fun LoginScreen(
 
     Scaffold(
         containerColor = EiseniaBg,
-        topBar = { EiseniaTopBar("Iniciar Sesión", onBack) }
+        topBar = { EiseniaTopBar(stringResource(R.string.ld_login), onBack) }
     ) { padding ->
         Column(
             modifier = Modifier
@@ -79,27 +79,27 @@ fun LoginScreen(
                 contentAlignment = Alignment.Center
             ) { Icon(Icons.Filled.Eco, null, tint = Color.White, modifier = Modifier.size(38.dp)) }
             Spacer(Modifier.height(12.dp))
-            Text("Bienvenido de nuevo", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = EiseniaGreen)
+            Text(stringResource(R.string.lgn_welcome), fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = EiseniaGreen)
             Text(
-                "Continúa transformando tus residuos en vida.",
+                stringResource(R.string.lgn_subtitle),
                 color = EiseniaGray, textAlign = TextAlign.Center, fontSize = 14.sp
             )
             Spacer(Modifier.height(24.dp))
 
-            EiseniaTextField("Correo electrónico", email, { email = it }, "ejemplo@correo.com", Icons.Filled.Email, keyboardType = KeyboardType.Email)
+            EiseniaTextField(stringResource(R.string.fld_email), email, { email = it }, stringResource(R.string.fld_email_ph), Icons.Filled.Email, keyboardType = KeyboardType.Email)
             Spacer(Modifier.height(14.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End
             ) {
                 Text(
-                    "¿Olvidaste tu contraseña?", fontSize = 12.sp, color = EiseniaGreen,
+                    stringResource(R.string.pw_forgot_title), fontSize = 12.sp, color = EiseniaGreen,
                     fontWeight = FontWeight.Medium,
                     modifier = Modifier.clickable { onForgot() }
                 )
             }
             Spacer(Modifier.height(4.dp))
-            EiseniaTextField("Contraseña", password, { password = it }, "••••••••", Icons.Filled.Lock, isPassword = true)
+            EiseniaTextField(stringResource(R.string.fld_password), password, { password = it }, "••••••••", Icons.Filled.Lock, isPassword = true)
             Spacer(Modifier.height(24.dp))
 
             error?.let {
@@ -107,7 +107,7 @@ fun LoginScreen(
                 Spacer(Modifier.height(10.dp))
             }
             PrimaryButton(
-                if (loading) "Iniciando..." else "Iniciar Sesión",
+                stringResource(if (loading) R.string.lgn_loading else R.string.ld_login),
                 onClick = {
                     if (email.isBlank() || password.isBlank()) {
                         error = R.string.au_err_fill
@@ -130,14 +130,14 @@ fun LoginScreen(
 
             // Botones nuevos de biometría
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlineButton("Huella", onClick = {
+                OutlineButton(stringResource(R.string.lgn_fingerprint), onClick = {
                     when {
                         !AuthManager.isSignedIn -> hint = R.string.lk_hint_signin_first
                         !AppLock.biometricEnabled -> hint = R.string.lk_hint_enable_bio
                         else -> onFingerprint()
                     }
                 }, modifier = Modifier.weight(1f), leadingIcon = Icons.Filled.Fingerprint)
-                OutlineButton("Código PIN", onClick = {
+                OutlineButton(stringResource(R.string.lgn_pin), onClick = {
                     when {
                         !AuthManager.isSignedIn -> hint = R.string.lk_hint_signin_first
                         !AppLock.hasPin -> hint = R.string.lk_hint_enable_pin
@@ -148,9 +148,9 @@ fun LoginScreen(
 
             Spacer(Modifier.height(40.dp))
             Row {
-                Text("¿No tienes una cuenta? ", color = EiseniaGray, fontSize = 14.sp)
+                Text(stringResource(R.string.lgn_no_account) + " ", color = EiseniaGray, fontSize = 14.sp)
                 Text(
-                    "Regístrate aquí", color = EiseniaSalmon, fontWeight = FontWeight.Bold, fontSize = 14.sp,
+                    stringResource(R.string.lgn_register_here), color = EiseniaSalmon, fontWeight = FontWeight.Bold, fontSize = 14.sp,
                     modifier = Modifier.clickable { onGoRegister() }
                 )
             }

@@ -14,6 +14,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -38,21 +39,21 @@ fun SplashScreen(onFinished: () -> Unit) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Image(
                 painter = painterResource(R.drawable.logo_eisenia),
-                contentDescription = "Logo Eisenia",
+                contentDescription = stringResource(R.string.sp_logo_desc),
                 modifier = Modifier.size(180.dp).clip(RoundedCornerShape(32.dp))
             )
             Spacer(Modifier.height(24.dp))
             Text("Eisenia", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = EiseniaGreen)
             Spacer(Modifier.height(4.dp))
             Text(
-                "Tu compañero inteligente para\nun compostaje sostenible",
+                stringResource(R.string.sp_tagline),
                 fontSize = 14.sp, color = EiseniaGray, textAlign = TextAlign.Center
             )
             Spacer(Modifier.height(64.dp))
             CircularProgressIndicator(color = EiseniaGreen, modifier = Modifier.size(36.dp))
             Spacer(Modifier.height(16.dp))
-            Text("Cargando tu compostero.", fontSize = 14.sp, color = EiseniaGreen, fontWeight = FontWeight.Medium)
-            Text("PREPARANDO EL SUSTRATO...", fontSize = 11.sp, color = EiseniaGray, letterSpacing = 1.sp)
+            Text(stringResource(R.string.sp_loading), fontSize = 14.sp, color = EiseniaGreen, fontWeight = FontWeight.Medium)
+            Text(stringResource(R.string.sp_preparing), fontSize = 11.sp, color = EiseniaGray, letterSpacing = 1.sp)
         }
     }
 }

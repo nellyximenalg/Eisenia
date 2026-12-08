@@ -42,6 +42,7 @@ import com.example.eisenia.ui.components.EiseniaBottomBar
 import com.example.eisenia.ui.components.EiseniaTopBar
 import com.example.eisenia.ui.components.OutlineButton
 import com.example.eisenia.ui.theme.*
+import androidx.compose.ui.res.stringResource
 
 private class GuideCardData(
     val title: String,
@@ -64,30 +65,30 @@ fun RecommendationsScreen(
 ) {
     val guide = remember(method) { useGuideFor(method) }
     val impact = remember(method) { impactFor(method) }
-    val levelColor = when (impact.level) {
-        "Oro" -> Color(0xFFE0A100)
-        "Plata" -> Color(0xFF8E9AA3)
+    val levelColor = when (impact.levelRes) {
+        R.string.ug_level_gold -> Color(0xFFE0A100)
+        R.string.ug_level_silver -> Color(0xFF8E9AA3)
         else -> Color(0xFFB5703A)
     }
 
     val cards = listOf(
         GuideCardData(
-            "Aplicación Directa", listOf("SUELO", "NUTRICIÓN"),
-            guide.applyShort, "Fácil", R.drawable.uso_aplicacion, onOpenApply
+            stringResource(R.string.rc_card_apply), listOf(stringResource(R.string.rc_tag_soil), stringResource(R.string.rc_tag_nutrition)),
+            stringResource(guide.applyShortRes), stringResource(R.string.rc_level_easy), R.drawable.uso_aplicacion, onOpenApply
         ),
         GuideCardData(
-            "Beneficios de la Composta", listOf("SALUD", "CRECIMIENTO"),
-            guide.benefitsShort, "Básico", R.drawable.uso_beneficios, onOpenBenefits
+            stringResource(R.string.rc_card_benefits), listOf(stringResource(R.string.rc_tag_health), stringResource(R.string.rc_tag_growth)),
+            stringResource(guide.benefitsShortRes), stringResource(R.string.rc_level_basic), R.drawable.uso_beneficios, onOpenBenefits
         ),
         GuideCardData(
-            "Frecuencia de Uso", listOf("CALENDARIO", "PLANEACIÓN"),
-            guide.frequencyShort, "Fácil", R.drawable.uso_frecuencia, onOpenFrequency
+            stringResource(R.string.rc_card_frequency), listOf(stringResource(R.string.rc_tag_calendar), stringResource(R.string.rc_tag_planning)),
+            stringResource(guide.frequencyShortRes), stringResource(R.string.rc_level_easy), R.drawable.uso_frecuencia, onOpenFrequency
         )
     )
 
     Scaffold(
         containerColor = EiseniaBg,
-        topBar = { EiseniaTopBar("Recomendaciones Huerto", onBack) },
+        topBar = { EiseniaTopBar(stringResource(R.string.rc_title), onBack) },
         bottomBar = { EiseniaBottomBar(selectedIndex = 0, onDashboard = onDashboard) }
     ) { padding ->
         Column(
@@ -106,14 +107,14 @@ fun RecommendationsScreen(
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        "Guía de Uso", fontSize = 11.sp, color = Color.White,
+                        stringResource(R.string.rc_badge), fontSize = 11.sp, color = Color.White,
                         modifier = Modifier
                             .clip(CircleShape)
                             .background(Color.White.copy(alpha = 0.2f))
                             .padding(horizontal = 10.dp, vertical = 4.dp)
                     )
                     Text(
-                        method.title, fontSize = 11.sp, color = Color.White,
+                        stringResource(method.titleRes), fontSize = 11.sp, color = Color.White,
                         modifier = Modifier
                             .clip(CircleShape)
                             .background(Color.White.copy(alpha = 0.2f))
@@ -121,9 +122,9 @@ fun RecommendationsScreen(
                     )
                 }
                 Spacer(Modifier.height(12.dp))
-                Text("¡Tu composta está lista!", fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+                Text(stringResource(R.string.rc_ready), fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
                 Spacer(Modifier.height(6.dp))
-                Text(guide.intro, fontSize = 13.sp, color = Color.White.copy(alpha = 0.85f), lineHeight = 19.sp)
+                Text(stringResource(guide.introRes), fontSize = 13.sp, color = Color.White.copy(alpha = 0.85f), lineHeight = 19.sp)
                 Spacer(Modifier.height(16.dp))
                 Button(
                     onClick = onOpenApply,
@@ -132,13 +133,13 @@ fun RecommendationsScreen(
                         containerColor = EiseniaSurface,
                         contentColor = EiseniaGreenDark
                     )
-                ) { Text("Guía completa", fontWeight = FontWeight.Bold) }
+                ) { Text(stringResource(R.string.rc_full_guide), fontWeight = FontWeight.Bold) }
             }
 
             // Guías destacadas (deslizable)
             Spacer(Modifier.height(24.dp))
             Text(
-                "Guías Destacadas", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown,
+                stringResource(R.string.rc_featured), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown,
                 modifier = Modifier.padding(horizontal = 20.dp)
             )
             Spacer(Modifier.height(12.dp))
@@ -152,7 +153,7 @@ fun RecommendationsScreen(
             // Consejos rápidos
             Spacer(Modifier.height(24.dp))
             Column(modifier = Modifier.padding(horizontal = 20.dp)) {
-                Text("Consejos Rápidos", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
+                Text(stringResource(R.string.rc_quick_tips), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
                 Spacer(Modifier.height(12.dp))
                 val tipIcons = listOf(Icons.Filled.WaterDrop, Icons.Filled.WbSunny, Icons.Filled.Build)
                 val tipBg = listOf(EiseniaGreenLight, EiseniaSoftRed, EiseniaSoftRed)
@@ -183,9 +184,9 @@ fun RecommendationsScreen(
                     ) { Icon(Icons.Filled.EmojiEvents, null, tint = levelColor, modifier = Modifier.size(28.dp)) }
                     Spacer(Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Nivel de Impacto: ${impact.level}", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = EiseniaBrown)
+                        Text(stringResource(R.string.rc_impact_level, stringResource(impact.levelRes)), fontWeight = FontWeight.Bold, fontSize = 15.sp, color = EiseniaBrown)
                         Text(
-                            "Has evitado ${impact.co2Text} de CO₂ con este ciclo de composta.",
+                            stringResource(R.string.rc_avoided, impact.co2Text),
                             fontSize = 12.sp, color = EiseniaGray
                         )
                         Spacer(Modifier.height(8.dp))
@@ -212,14 +213,14 @@ fun RecommendationsScreen(
                         contentAlignment = Alignment.Center
                     ) { Icon(Icons.Filled.CalendarMonth, null, tint = EiseniaGray) }
                     Spacer(Modifier.height(10.dp))
-                    Text("Registrar Aplicación", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = EiseniaBrown)
+                    Text(stringResource(R.string.rc_log_title), fontWeight = FontWeight.Bold, fontSize = 16.sp, color = EiseniaBrown)
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "Anota cuándo y dónde aplicaste tu abono para llevar un control exacto.",
+                        stringResource(R.string.rc_log_text),
                         fontSize = 12.sp, color = EiseniaGray, textAlign = TextAlign.Center
                     )
                     Spacer(Modifier.height(14.dp))
-                    OutlineButton("Crear entrada en Bitácora", onClick = onLog)
+                    OutlineButton(stringResource(R.string.rc_log_btn), onClick = onLog)
                 }
                 Spacer(Modifier.height(24.dp))
             }
@@ -286,7 +287,7 @@ private fun GuideCard(card: GuideCardData) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Ver detalles", fontSize = 12.sp, color = EiseniaGreenDark, fontWeight = FontWeight.Medium)
+                Text(stringResource(R.string.cs_view_details), fontSize = 12.sp, color = EiseniaGreenDark, fontWeight = FontWeight.Medium)
                 Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = EiseniaGreenDark, modifier = Modifier.size(16.dp))
             }
         }
@@ -311,9 +312,9 @@ private fun TipCard(icon: ImageVector, bg: Color, tint: Color, tip: UseTip) {
         ) { Icon(icon, null, tint = tint, modifier = Modifier.size(20.dp)) }
         Spacer(Modifier.width(12.dp))
         Column {
-            Text(tip.title, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = EiseniaBrown)
+            Text(stringResource(tip.titleRes), fontWeight = FontWeight.Bold, fontSize = 15.sp, color = EiseniaBrown)
             Spacer(Modifier.height(2.dp))
-            Text(tip.text, fontSize = 12.sp, color = EiseniaGray, lineHeight = 17.sp)
+            Text(stringResource(tip.textRes), fontSize = 12.sp, color = EiseniaGray, lineHeight = 17.sp)
         }
     }
 }

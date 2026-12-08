@@ -1,31 +1,34 @@
 package com.example.eisenia.ui.screens
 
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import com.example.eisenia.R
 
+// Los textos viven en strings.xml (ES/EN/PT); aquí solo se guardan sus ids.
+// En pantalla se muestran con stringResource(method.titleRes), etc.
 enum class CompostMethod(
     val id: String,
-    val title: String,
-    val shortDesc: String,
-    val detail: String,
+    @StringRes val titleRes: Int,
+    @StringRes val shortDescRes: Int,
+    @StringRes val detailRes: Int,
     @DrawableRes val image: Int
 ) {
     VERMI(
-        "vermicomposta", "Vermicomposta",
-        "Lombrices que transforman tus restos en humus.",
-        "Proceso con lombrices que transforma tus residuos orgánicos en humus rico en nutrientes.",
+        "vermicomposta", R.string.cm_vermi_title,
+        R.string.cm_vermi_short,
+        R.string.cm_vermi_detail,
         R.drawable.metodo_vermicomposta
     ),
     TRADICIONAL(
-        "tradicional", "Composta Tradicional",
-        "Restos de frutas, verduras y cáscaras frescas.",
-        "Proceso natural que utiliza desechos verdes y cafés para crear composta rica en nutrientes.",
+        "tradicional", R.string.cm_trad_title,
+        R.string.cm_trad_short,
+        R.string.cm_trad_detail,
         R.drawable.metodo_tradicional
     ),
     SECA(
-        "seca", "Composta Seca",
-        "Hojas secas, cartón y pequeñas ramas.",
-        "Proceso con materia seca como hojas, cartón y ramas pequeñas, con poca humedad.",
+        "seca", R.string.cm_seca_title,
+        R.string.cm_seca_short,
+        R.string.cm_seca_detail,
         R.drawable.metodo_seca
     );
 

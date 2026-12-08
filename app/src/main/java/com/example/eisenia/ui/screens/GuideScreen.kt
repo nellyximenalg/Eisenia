@@ -65,6 +65,8 @@ import com.example.eisenia.ui.components.PrimaryButton
 import com.example.eisenia.ui.theme.*
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
+import androidx.compose.ui.res.stringResource
+import com.example.eisenia.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -97,16 +99,16 @@ fun GuideScreen(
         containerColor = EiseniaBg,
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("Guía Paso a Paso", fontSize = 16.sp, color = EiseniaBrown) },
+                title = { Text(stringResource(R.string.gd_title), fontSize = 16.sp, color = EiseniaBrown) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Atrás")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
                     }
                 },
                 actions = {
                     // Volver directo al Dashboard
                     IconButton(onClick = onDashboard) {
-                        Icon(Icons.Filled.Home, contentDescription = "Ir al Dashboard", tint = EiseniaBrown)
+                        Icon(Icons.Filled.Home, contentDescription = stringResource(R.string.gd_go_dashboard), tint = EiseniaBrown)
                     }
                     // Ver el siguiente paso (sin completar el actual)
                     if (current < steps.lastIndex) {
@@ -119,7 +121,7 @@ fun GuideScreen(
                                 .background(EiseniaSurface)
                                 .border(1.dp, EiseniaLine, CircleShape)
                         ) {
-                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Siguiente", tint = EiseniaBrown)
+                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = stringResource(R.string.gd_next), tint = EiseniaBrown)
                         }
                     }
                 },
@@ -137,10 +139,10 @@ fun GuideScreen(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        "PASO ${current + 1} DE ${steps.size}",
+                        stringResource(R.string.gd_step_of, current + 1, steps.size),
                         fontSize = 12.sp, fontWeight = FontWeight.Bold, color = EiseniaGreenDark
                     )
-                    Text("$completed de ${steps.size} completados · $percent%", fontSize = 12.sp, color = EiseniaGray)
+                    Text(stringResource(R.string.gd_completed_count, completed, steps.size, percent), fontSize = 12.sp, color = EiseniaGray)
                 }
                 Spacer(Modifier.height(6.dp))
                 LinearProgressIndicator(
@@ -185,12 +187,12 @@ fun GuideScreen(
             Column(modifier = Modifier.padding(horizontal = 20.dp)) {
                 when {
                     pageDone -> OutlineButton(
-                        text = "Paso completado · Toca para desmarcar",
+                        text = stringResource(R.string.gd_done_toggle),
                         onClick = { GuideProgress.set(progressKey, current) },   // este paso y los siguientes vuelven a pendiente
                         leadingIcon = Icons.Filled.CheckCircle
                     )
                     pageNext -> PrimaryButton(
-                        text = if (current == steps.lastIndex) "Completar último paso" else "Marcar paso como completado",
+                        text = stringResource(if (current == steps.lastIndex) R.string.gd_complete_last else R.string.gd_mark_done),
                         onClick = {
                             GuideProgress.set(progressKey, current + 1)           // el progreso se actualiza solo
                             if (current == steps.lastIndex) onFinish()            // 100% → pantalla "Composta lista"
@@ -199,14 +201,14 @@ fun GuideScreen(
                         leadingIcon = Icons.Filled.Check
                     )
                     else -> PrimaryButton(
-                        text = "Completa el paso ${completed + 1} primero",
+                        text = stringResource(R.string.gd_complete_first, completed + 1),
                         onClick = { scope.launch { pagerState.animateScrollToPage(completed) } },
                         enabled = false
                     )
                 }
             }
             Text(
-                "Tu avance se guarda automáticamente",
+                stringResource(R.string.gd_autosave),
                 fontSize = 11.sp, color = EiseniaGray, textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 10.dp)
             )
@@ -246,11 +248,11 @@ private fun StepCard(step: GuideStep, number: Int, done: Boolean) {
         }
 
         Column(modifier = Modifier.padding(20.dp)) {
-            Text(step.title, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
+            Text(stringResource(step.titleRes), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
             Spacer(Modifier.height(6.dp))
-            Text(step.subtitle, fontSize = 15.sp, fontStyle = FontStyle.Italic, color = EiseniaGray)
+            Text(stringResource(step.subtitleRes), fontSize = 15.sp, fontStyle = FontStyle.Italic, color = EiseniaGray)
             Spacer(Modifier.height(14.dp))
-            Text(step.description, fontSize = 15.sp, color = EiseniaBrown, lineHeight = 24.sp)
+            Text(stringResource(step.descriptionRes), fontSize = 15.sp, color = EiseniaBrown, lineHeight = 24.sp)
 
             Spacer(Modifier.height(16.dp))
             HorizontalDivider(color = EiseniaLine)
@@ -259,16 +261,16 @@ private fun StepCard(step: GuideStep, number: Int, done: Boolean) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.Info, null, tint = EiseniaGray, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("TIPS DE EXPERTO", fontSize = 12.sp, color = EiseniaBrown, fontWeight = FontWeight.Medium)
+                Text(stringResource(R.string.gd_tips), fontSize = 12.sp, color = EiseniaBrown, fontWeight = FontWeight.Medium)
             }
             Spacer(Modifier.height(10.dp))
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                step.tips.forEach { tip ->
+                step.tipsRes.forEach { tip ->
                     Text(
-                        tip,
+                        stringResource(tip),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
                         color = EiseniaGreen,
