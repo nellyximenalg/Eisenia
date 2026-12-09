@@ -22,10 +22,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.eisenia.R
 import com.example.eisenia.ui.components.EiseniaTopBar
 import com.example.eisenia.ui.components.OutlineButton
 import com.example.eisenia.ui.components.PrimaryButton
@@ -55,17 +57,23 @@ fun RateAppScreen(
     }
 
     val ratingLabels = listOf(
-        "Toca una estrella para calificar",
-        "Muy mala · Necesita muchas mejoras",
-        "Mala · Faltan detalles importantes",
-        "Regular · Cumple con lo básico",
-        "Buena · Muy útil para mi composta",
-        "¡Excelente! · Me encanta Eisenia"
+        stringResource(R.string.rt_label_0),
+        stringResource(R.string.rt_label_1),
+        stringResource(R.string.rt_label_2),
+        stringResource(R.string.rt_label_3),
+        stringResource(R.string.rt_label_4),
+        stringResource(R.string.rt_label_5)
     )
+    val toastThanksMsg = stringResource(R.string.rt_toast_thanks, rating)
+    val errAuthMsg = stringResource(R.string.rt_err_auth)
+    val errNetworkMsg = stringResource(R.string.rt_err_network)
+    val errSaveMsg = stringResource(R.string.rt_err_save)
+    val errNoUrlMsg = stringResource(R.string.rt_err_no_url)
+    val errBrowserMsg = stringResource(R.string.rt_err_browser)
 
     Scaffold(
         containerColor = EiseniaBg,
-        topBar = { EiseniaTopBar("Valoración de la app", onBack) }
+        topBar = { EiseniaTopBar(stringResource(R.string.rt_title), onBack) }
     ) { padding ->
         Column(
             modifier = Modifier
@@ -94,7 +102,7 @@ fun RateAppScreen(
 
             Spacer(Modifier.height(14.dp))
             Text(
-                text = "¿Qué te parece Eisenia?",
+                text = stringResource(R.string.rt_heading),
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
                 color = EiseniaGreenDark,
@@ -102,7 +110,7 @@ fun RateAppScreen(
             )
             Spacer(Modifier.height(6.dp))
             Text(
-                text = "Tu opinión nos ayuda a mejorar las guías, alertas y el seguimiento de tu composta.",
+                text = stringResource(R.string.rt_subtitle),
                 fontSize = 13.sp,
                 color = EiseniaGray,
                 textAlign = TextAlign.Center
@@ -120,7 +128,7 @@ fun RateAppScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "CALIFICACIÓN GENERAL",
+                    text = stringResource(R.string.rt_overall_label),
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Medium,
                     color = EiseniaGray
@@ -136,7 +144,7 @@ fun RateAppScreen(
                         val selected = i <= rating
                         Icon(
                             imageVector = if (selected) Icons.Filled.Star else Icons.Outlined.StarOutline,
-                            contentDescription = "Estrella $i",
+                            contentDescription = stringResource(R.string.rt_star_cd, i),
                             tint = if (selected) Color(0xFFF5B041) else EiseniaGray.copy(alpha = 0.5f),
                             modifier = Modifier
                                 .size(42.dp)
@@ -163,7 +171,7 @@ fun RateAppScreen(
 
                 // Campo de comentario rápido
                 Text(
-                    text = "COMENTARIO O SUGERENCIA (OPCIONAL)",
+                    text = stringResource(R.string.rt_comment_label),
                     fontSize = 11.sp,
                     color = EiseniaBrown,
                     modifier = Modifier.fillMaxWidth()
@@ -181,7 +189,7 @@ fun RateAppScreen(
                         .height(110.dp),
                     placeholder = {
                         Text(
-                            "Cuéntanos qué función te sirvió más o qué mejorarías...",
+                            stringResource(R.string.rt_comment_placeholder),
                             color = EiseniaGray,
                             fontSize = 13.sp
                         )
@@ -199,9 +207,9 @@ fun RateAppScreen(
 
                 PrimaryButton(
                     text = when {
-                        isSending -> "ENVIANDO..."
-                        submitted -> "¡VALORACIÓN ENVIADA!"
-                        else -> "ENVIAR VALORACIÓN"
+                        isSending -> stringResource(R.string.rt_sending)
+                        submitted -> stringResource(R.string.rt_submitted)
+                        else -> stringResource(R.string.rt_submit)
                     },
                     enabled = rating > 0 && !submitted && !isSending,
                     onClick = {
@@ -211,17 +219,14 @@ fun RateAppScreen(
                             isSending = false
                             result.onSuccess {
                                 submitted = true
-                                Toast.makeText(
-                                    context,
-                                    "¡Gracias por calificar Eisenia con $rating/5 estrellas!",
-                                    Toast.LENGTH_SHORT
-                                ).show()
+                                Toast.makeText(context, toastThanksMsg, Toast.LENGTH_SHORT).show()
                             }.onFailure { error ->
-                                Toast.makeText(
-                                    context,
-                                    error.localizedMessage ?: "No se pudo guardar tu valoración. Verifica tu conexión.",
-                                    Toast.LENGTH_LONG
-                                ).show()
+                                val msg = when ((error as? CloudSync.RatingErrorException)?.messageRes) {
+                                    R.string.rt_err_auth -> errAuthMsg
+                                    R.string.rt_err_network -> errNetworkMsg
+                                    else -> errSaveMsg
+                                }
+                                Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
                             }
                         }
                     }
@@ -240,7 +245,7 @@ fun RateAppScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "¿Quieres darnos una opinión más detallada?",
+                    text = stringResource(R.string.rt_survey_title),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     color = EiseniaGreenDark,
@@ -248,19 +253,19 @@ fun RateAppScreen(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "Responde nuestra encuesta completa sobre satisfacción y funciones de composta.",
+                    text = stringResource(R.string.rt_survey_desc),
                     fontSize = 12.sp,
                     color = EiseniaBrown,
                     textAlign = TextAlign.Center
                 )
                 Spacer(Modifier.height(12.dp))
                 OutlineButton(
-                    text = "Abrir encuesta completa",
+                    text = stringResource(R.string.rt_survey_btn),
                     leadingIcon = Icons.AutoMirrored.Filled.OpenInNew,
                     onClick = {
                         val cleanUrl = formUrl.trim()
                         if (cleanUrl.isBlank()) {
-                            Toast.makeText(context, "Aún no has configurado el enlace de la encuesta", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, errNoUrlMsg, Toast.LENGTH_SHORT).show()
                             return@OutlineButton
                         }
                         runCatching {
@@ -270,7 +275,7 @@ fun RateAppScreen(
                             }
                             context.startActivity(intent)
                         }.onFailure {
-                            Toast.makeText(context, "No se pudo abrir el navegador", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, errBrowserMsg, Toast.LENGTH_SHORT).show()
                         }
                     }
                 )

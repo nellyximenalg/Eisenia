@@ -239,6 +239,7 @@ fun ProfileScreen(
     onAchievements: () -> Unit,
     onPreferences: () -> Unit,
     onHelp: () -> Unit,
+    onRateApp: () -> Unit,
     onLogout: () -> Unit
 ) {
     var confirmLogout by remember { mutableStateOf(false) }
@@ -306,6 +307,13 @@ fun ProfileScreen(
                 PfRow(Icons.Filled.Settings, stringResource(R.string.pf_settings), stringResource(R.string.pf_settings_sub), onClick = onPreferences)
                 PfDivider()
                 PfRow(Icons.Filled.SupportAgent, stringResource(R.string.pf_help), stringResource(R.string.pf_help_sub), onClick = onHelp)
+                PfDivider()
+                PfRow(
+                    icon = Icons.Filled.StarRate,
+                    title = stringResource(R.string.pf_rate_app),
+                    subtitle = stringResource(R.string.pf_rate_app_sub),
+                    onClick = onRateApp
+                )
             }
 
             Spacer(Modifier.height(20.dp))

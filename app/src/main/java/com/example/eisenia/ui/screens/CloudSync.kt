@@ -1,6 +1,8 @@
 package com.example.eisenia.ui.screens
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.snapshotFlow
+import com.example.eisenia.R
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldPath
 import com.google.firebase.firestore.FieldValue
@@ -246,6 +248,42 @@ object CloudSync {
         userDoc(u).update(FieldPath.of("guide", compostaId), FieldValue.delete())
     }
 
+    // ── Valoración de la app (colección global ratings/{uid}) ──
+    data class AppRating(val rating: Int, val comment: String)
+
+    class RatingErrorException(@StringRes val messageRes: Int) : Exception()
+
+    suspend fun loadAppRating(): AppRating? {
+        val u = uid ?: AuthManager.uid ?: return null
+        return runCatching {
+            val snap = db.collection("ratings").document(u).get().await()
+            if (!snap.exists()) return@runCatching null
+            val stars = snap.getLong("rating")?.toInt()?.coerceIn(1, 5) ?: return@runCatching null
+            val comment = snap.getString("comment") ?: ""
+            AppRating(stars, comment)
+        }.getOrNull()
+    }
+
+    suspend fun saveAppRating(rating: Int, comment: String): Result<Unit> {
+        val u = uid ?: AuthManager.uid
+            ?: return Result.failure(RatingErrorException(R.string.rt_err_auth))
+        if (!NetworkMonitor.isOnline) {
+            return Result.failure(RatingErrorException(R.string.rt_err_network))
+        }
+        return runCatching {
+            val data = mapOf(
+                "uid" to u,
+                "userName" to ProfileStore.name,
+                "userEmail" to ProfileStore.email,
+                "rating" to rating.coerceIn(1, 5),
+                "comment" to comment.trim().take(1000),
+                "appVersion" to ProfileStore.appVersion,
+                "updatedAt" to FieldValue.serverTimestamp()
+            )
+            db.collection("ratings").document(u).set(data, SetOptions.merge()).await()
+        }.map { }
+    }
+
     // ── Borrar TODO lo del usuario (al eliminar su cuenta) ──
     suspend fun deleteAllUserData() {
         val u = uid ?: return
@@ -256,6 +294,7 @@ object CloudSync {
             snapshot.documents.forEach { batch.delete(it.reference) }
             batch.commit().await()
         }
+        runCatching { db.collection("ratings").document(u).delete().await() }
         doc.delete().await()
     }
 }
