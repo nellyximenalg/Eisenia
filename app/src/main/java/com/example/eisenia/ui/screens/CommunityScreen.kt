@@ -44,6 +44,7 @@ fun CommunityScreen(
     onOpenPost: (String) -> Unit
 ) {
     val posts = CommunityStore.posts
+    LaunchedEffect(Unit) { CommunityStore.start() }
     var section by rememberSaveable { mutableStateOf(CommunitySection.CHAT) }
     var query by rememberSaveable { mutableStateOf("") }
     var tagFilter by rememberSaveable { mutableStateOf<String?>(null) }
@@ -174,20 +175,7 @@ fun CommunityScreen(
             section = section,
             onDismiss = { showNewPost = false },
             onPublish = { category, title, body ->
-                posts.add(
-                    0,
-                    CommunityPost(
-                        id = "p${System.currentTimeMillis()}",
-                        section = section,
-                        author = "tú",
-                        whenLabel = "ahora",
-                        tag = category,
-                        title = title,
-                        body = body,
-                        likes = 0,
-                        online = true
-                    )
-                )
+                CommunityStore.publishPost(section, category, title, body)
                 tagFilter = null
                 query = ""
                 showNewPost = false

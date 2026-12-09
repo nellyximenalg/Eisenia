@@ -266,7 +266,7 @@ object CloudSync {
 
     suspend fun saveAppRating(rating: Int, comment: String): Result<Unit> {
         val u = uid ?: AuthManager.uid
-            ?: return Result.failure(RatingErrorException(R.string.rt_err_auth))
+        ?: return Result.failure(RatingErrorException(R.string.rt_err_auth))
         if (!NetworkMonitor.isOnline) {
             return Result.failure(RatingErrorException(R.string.rt_err_network))
         }

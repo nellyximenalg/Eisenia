@@ -5,6 +5,11 @@ import androidx.compose.ui.res.stringResource
 import com.example.eisenia.R
 import androidx.compose.runtime.Composable
 import androidx.annotation.StringRes
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.DocumentSnapshot
+import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
 
 // Las categorías (categories) son la clave con la que se filtran las publicaciones: no las traduzcas aquí.
 // Su texto traducido sale de categoryRes() al mostrarlas en pantalla.
@@ -201,10 +206,63 @@ val sampleReplies = listOf(
 
 // Estado compartido (se conserva mientras la app esté abierta)
 object CommunityStore {
-    val posts = mutableStateListOf<CommunityPost>().apply { addAll(samplePosts) }
-    val replies = mutableStateListOf<CommunityReply>().apply { addAll(sampleReplies) }
+    val posts = mutableStateListOf<CommunityPost>()
+    val replies = mutableStateListOf<CommunityReply>()
     val likedIds = mutableStateListOf<String>()
     val likedReplyIds = mutableStateListOf<String>()
+
+    private val db get() = FirebaseFirestore.getInstance()
+    private val auth get() = FirebaseAuth.getInstance()
+    private var postsReg: ListenerRegistration? = null
+    private var repliesReg: ListenerRegistration? = null
+
+    /** Empieza a escuchar Firestore. Se puede llamar varias veces sin problema. */
+    fun start() {
+        if (postsReg == null) {
+            postsReg = db.collection("posts").addSnapshotListener { snap, err ->
+                if (err != null || snap == null) { postsReg = null; return@addSnapshotListener }
+                val myUid = auth.currentUser?.uid
+                val list = snap.documents.mapNotNull { d ->
+                    val sec = runCatching { CommunitySection.valueOf(d.getString("section") ?: "") }
+                        .getOrNull() ?: return@mapNotNull null
+                    val ms = d.getTimestamp("createdAt", DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+                        ?.toDate()?.time ?: System.currentTimeMillis()
+                    ms to CommunityPost(
+                        id = d.id,
+                        section = sec,
+                        author = if (d.getString("userId") == myUid) "tú" else d.getString("author") ?: "Usuario",
+                        whenLabel = timeLabel(ms),
+                        tag = d.getString("tag") ?: "",
+                        title = d.getString("title") ?: "",
+                        body = d.getString("body") ?: "",
+                        likes = (d.getLong("likes") ?: 0L).toInt(),
+                        online = false
+                    )
+                }.sortedByDescending { it.first }.map { it.second }
+                posts.clear()
+                posts.addAll(list)
+            }
+        }
+        if (repliesReg == null) {
+            repliesReg = db.collection("replies").addSnapshotListener { snap, err ->
+                if (err != null || snap == null) { repliesReg = null; return@addSnapshotListener }
+                val myUid = auth.currentUser?.uid
+                val list = snap.documents.map { d ->
+                    val ms = d.getTimestamp("createdAt", DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+                        ?.toDate()?.time ?: System.currentTimeMillis()
+                    ms to CommunityReply(
+                        id = d.id,
+                        postId = d.getString("postId") ?: "",
+                        author = if (d.getString("userId") == myUid) "tú" else d.getString("author") ?: "Usuario",
+                        whenLabel = timeLabel(ms),
+                        text = d.getString("text") ?: ""
+                    )
+                }.sortedBy { it.first }.map { it.second }
+                replies.clear()
+                replies.addAll(list)
+            }
+        }
+    }
 
     fun post(id: String): CommunityPost? = posts.firstOrNull { it.id == id }
 
@@ -212,15 +270,42 @@ object CommunityStore {
 
     fun replyCount(postId: String): Int = replies.count { it.postId == postId }
 
-    fun addReply(postId: String, text: String) {
-        replies.add(
-            CommunityReply(
-                id = "r${System.currentTimeMillis()}",
-                postId = postId,
-                author = "tú",
-                whenLabel = "ahora",
-                text = text.trim()
+    fun publishPost(section: CommunitySection, tag: String, title: String, body: String) {
+        val user = auth.currentUser ?: return
+        db.collection("posts").add(
+            hashMapOf(
+                "userId" to user.uid,
+                "author" to (user.displayName ?: user.email?.substringBefore("@") ?: "Usuario"),
+                "section" to section.name,
+                "tag" to tag,
+                "title" to title,
+                "body" to body,
+                "likes" to 0,
+                "createdAt" to FieldValue.serverTimestamp()
             )
         )
+    }
+
+    fun addReply(postId: String, text: String) {
+        val user = auth.currentUser ?: return
+        db.collection("replies").add(
+            hashMapOf(
+                "userId" to user.uid,
+                "author" to (user.displayName ?: user.email?.substringBefore("@") ?: "Usuario"),
+                "postId" to postId,
+                "text" to text.trim(),
+                "createdAt" to FieldValue.serverTimestamp()
+            )
+        )
+    }
+
+    private fun timeLabel(ms: Long): String {
+        val min = (System.currentTimeMillis() - ms) / 60000
+        return when {
+            min < 1 -> "ahora"
+            min < 60 -> "hace $min min"
+            min < 1440 -> "hace ${min / 60} h"
+            else -> "hace ${min / 1440} d"
+        }
     }
 }
