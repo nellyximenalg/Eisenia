@@ -1,5 +1,9 @@
 package com.example.eisenia.ui.screens
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import androidx.activity.compose.BackHandler
@@ -1240,10 +1244,35 @@ private fun PfLanguageDialog(selected: AppLanguage, onSelect: (AppLanguage) -> U
 
 // ═════════════════════════ 8. AYUDA Y CONTACTO ═════════════════════════
 
+// ⚠ CAMBIA ESTOS DATOS por los reales del equipo antes de entregar la app.
+private const val HELP_PHONE_SHOWN = "+52 55 1234 5678"      // lo que se ve en pantalla
+private const val HELP_PHONE_DIAL = "+525512345678"            // lo que marca el teléfono (con +)
+private const val HELP_WHATSAPP = "525512345678"               // WhatsApp: código de país + número, sin + ni espacios
+private const val HELP_WEBSITE_SHOWN = "www.eisenia.eco"       // texto que se ve en la fila
+private const val HELP_WEBSITE_URL = "https://www.google.com"  // todavía no hay sitio web: abre Google
+
 @Composable
 fun HelpScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var subject by remember { mutableStateOf("") }
     var message by remember { mutableStateOf("") }
+    var sending by remember { mutableStateOf(false) }
+
+    val openError = stringResource(R.string.pf_open_error)
+    val chatPrefill = stringResource(R.string.pf_chat_prefill)
+    val msgSent = stringResource(R.string.pf_msg_sent)
+    val msgQueued = stringResource(R.string.pf_msg_queued)
+    val msgError = stringResource(R.string.pf_msg_error)
+
+    // Abre otra app (marcador, navegador, WhatsApp). Si el teléfono no tiene ninguna que pueda, avisa.
+    fun open(intent: Intent) {
+        try {
+            context.startActivity(intent)
+        } catch (e: ActivityNotFoundException) {
+            Toast.makeText(context, openError, Toast.LENGTH_SHORT).show()
+        }
+    }
 
     PfScaffold(stringResource(R.string.pf_help), onBack) {
         Spacer(Modifier.height(8.dp))
@@ -1262,11 +1291,20 @@ fun HelpScreen(onBack: () -> Unit) {
 
         PfSectionLabel(stringResource(R.string.pf_section_quick))
         PfCard {
-            PfRow(Icons.Filled.Call, "+52 55 1234 5678", stringResource(R.string.pf_call), onClick = { /* TODO: Intent ACTION_DIAL */ })
+            PfRow(Icons.Filled.Call, HELP_PHONE_SHOWN, stringResource(R.string.pf_call), onClick = {
+                // Abre el marcador con el número ya escrito (el usuario solo pulsa llamar)
+                open(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$HELP_PHONE_DIAL")))
+            })
             PfDivider()
-            PfRow(Icons.Filled.Language, "www.eisenia.eco", stringResource(R.string.pf_website), tint = EiseniaSalmon, onClick = { /* TODO: abrir URL */ })
+            PfRow(Icons.Filled.Language, HELP_WEBSITE_SHOWN, stringResource(R.string.pf_website), tint = EiseniaSalmon, onClick = {
+                open(Intent(Intent.ACTION_VIEW, Uri.parse(HELP_WEBSITE_URL)))
+            })
             PfDivider()
-            PfRow(Icons.Filled.ChatBubbleOutline, stringResource(R.string.pf_chat_hours), stringResource(R.string.pf_live_chat), tint = EiseniaSalmon, onClick = { /* TODO: chat */ })
+            PfRow(Icons.Filled.ChatBubbleOutline, stringResource(R.string.pf_chat_hours), stringResource(R.string.pf_live_chat), tint = EiseniaSalmon, onClick = {
+                // Abre WhatsApp (o el navegador si no está instalado) con un mensaje inicial ya escrito
+                val url = "https://wa.me/$HELP_WHATSAPP?text=${Uri.encode(chatPrefill)}"
+                open(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            })
         }
 
         PfSectionLabel(stringResource(R.string.pf_section_message))
@@ -1280,8 +1318,26 @@ fun HelpScreen(onBack: () -> Unit) {
                 Spacer(Modifier.height(16.dp))
                 PrimaryButton(
                     stringResource(R.string.pf_send),
-                    onClick = { subject = ""; message = "" /* TODO: enviar */ },
-                    enabled = subject.isNotBlank() && message.isNotBlank(),
+                    onClick = {
+                        sending = true
+                        scope.launch {
+                            val result = SupportMessages.send(subject, message)
+                            sending = false
+                            when (result) {
+                                SendResult.SENT -> {
+                                    Toast.makeText(context, msgSent, Toast.LENGTH_LONG).show()
+                                    subject = ""; message = ""
+                                }
+                                SendResult.QUEUED -> {
+                                    Toast.makeText(context, msgQueued, Toast.LENGTH_LONG).show()
+                                    subject = ""; message = ""
+                                }
+                                SendResult.ERROR ->
+                                    Toast.makeText(context, msgError, Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    },
+                    enabled = subject.isNotBlank() && message.isNotBlank() && !sending,
                     trailingIcon = Icons.AutoMirrored.Filled.Send
                 )
             }

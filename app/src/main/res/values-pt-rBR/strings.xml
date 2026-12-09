@@ -1095,4 +1095,11 @@
     <string name="rt_survey_btn">Abrir pesquisa completa</string>
     <string name="rt_err_no_url">O link da pesquisa ainda não foi configurado</string>
     <string name="rt_err_browser">Não foi possível abrir o navegador</string>
+
+    <!-- Ayuda y contacto: llamada, web, WhatsApp y mensajes -->
+    <string name="pf_chat_prefill">Olá, preciso de ajuda com o app Eisenia.</string>
+    <string name="pf_open_error">Não foi possível abrir esta opção no seu dispositivo.</string>
+    <string name="pf_msg_sent">Mensagem enviada! Responderemos em breve.</string>
+    <string name="pf_msg_queued">Sem conexão: sua mensagem será enviada quando você voltar a ter internet.</string>
+    <string name="pf_msg_error">Não foi possível enviar a mensagem. Tente novamente.</string>
 </resources>

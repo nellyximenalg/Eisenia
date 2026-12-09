@@ -1095,4 +1095,11 @@
     <string name="rt_survey_btn">Open full survey</string>
     <string name="rt_err_no_url">Survey link is not configured yet</string>
     <string name="rt_err_browser">Could not open the browser</string>
+
+    <!-- Ayuda y contacto: llamada, web, WhatsApp y mensajes -->
+    <string name="pf_chat_prefill">Hi, I need help with the Eisenia app.</string>
+    <string name="pf_open_error">This option couldn\'t be opened on your device.</string>
+    <string name="pf_msg_sent">Message sent! We\'ll get back to you soon.</string>
+    <string name="pf_msg_queued">No connection: your message will be sent when you\'re back online.</string>
+    <string name="pf_msg_error">The message couldn\'t be sent. Please try again.</string>
 </resources>
