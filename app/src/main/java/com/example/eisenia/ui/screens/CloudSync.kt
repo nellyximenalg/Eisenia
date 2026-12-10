@@ -251,6 +251,12 @@ object CloudSync {
     // ── Valoración de la app (colección global ratings/{uid}) ──
     data class AppRating(val rating: Int, val comment: String)
 
+    data class CommunityRatings(
+        val average: Double,
+        val total: Int,
+        val counts: Map<Int, Int> // star (1..5) -> count
+    )
+
     class RatingErrorException(@StringRes val messageRes: Int) : Exception()
 
     suspend fun loadAppRating(): AppRating? {
@@ -264,6 +270,27 @@ object CloudSync {
         }.getOrNull()
     }
 
+    suspend fun loadCommunityRatings(): CommunityRatings? {
+        return runCatching {
+            val snapshot = db.collection("ratings").get().await()
+            val docs = snapshot.documents
+            if (docs.isEmpty()) {
+                return@runCatching CommunityRatings(0.0, 0, mapOf(1 to 0, 2 to 0, 3 to 0, 4 to 0, 5 to 0))
+            }
+            var sum = 0.0
+            var count = 0
+            val counts = mutableMapOf(1 to 0, 2 to 0, 3 to 0, 4 to 0, 5 to 0)
+            for (d in docs) {
+                val r = d.getLong("rating")?.toInt()?.coerceIn(1, 5) ?: continue
+                sum += r
+                count++
+                counts[r] = (counts[r] ?: 0) + 1
+            }
+            val avg = if (count > 0) sum / count else 0.0
+            CommunityRatings(avg, count, counts)
+        }.getOrNull()
+    }
+
     suspend fun saveAppRating(rating: Int, comment: String): Result<Unit> {
         val u = uid ?: AuthManager.uid
         ?: return Result.failure(RatingErrorException(R.string.rt_err_auth))
@@ -274,7 +301,6 @@ object CloudSync {
             val data = mapOf(
                 "uid" to u,
                 "userName" to ProfileStore.name,
-                "userEmail" to ProfileStore.email,
                 "rating" to rating.coerceIn(1, 5),
                 "comment" to comment.trim().take(1000),
                 "appVersion" to ProfileStore.appVersion,

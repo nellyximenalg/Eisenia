@@ -45,6 +45,16 @@ fun RateAppScreen(
     var feedback by remember { mutableStateOf("") }
     var submitted by remember { mutableStateOf(false) }
     var isSending by remember { mutableStateOf(false) }
+    var communityRatings by remember { mutableStateOf<CloudSync.CommunityRatings?>(null) }
+    var isLoadingCommunity by remember { mutableStateOf(false) }
+
+    val loadCommunity: () -> Unit = {
+        scope.launch {
+            isLoadingCommunity = true
+            communityRatings = CloudSync.loadCommunityRatings()
+            isLoadingCommunity = false
+        }
+    }
 
     LaunchedEffect(Unit) {
         CloudSync.loadAppRating()?.let { saved ->
@@ -54,6 +64,7 @@ fun RateAppScreen(
                 submitted = true
             }
         }
+        loadCommunity()
     }
 
     val ratingLabels = listOf(
@@ -220,6 +231,7 @@ fun RateAppScreen(
                             result.onSuccess {
                                 submitted = true
                                 Toast.makeText(context, toastThanksMsg, Toast.LENGTH_SHORT).show()
+                                loadCommunity()
                             }.onFailure { error ->
                                 val msg = when ((error as? CloudSync.RatingErrorException)?.messageRes) {
                                     R.string.rt_err_auth -> errAuthMsg
@@ -279,6 +291,133 @@ fun RateAppScreen(
                         }
                     }
                 )
+            }
+
+            Spacer(Modifier.height(16.dp))
+
+            // Tarjeta de Opinión de la Comunidad (Promedio y Distribución)
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(EiseniaSurface)
+                    .padding(20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(R.string.rt_community_title),
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = EiseniaGreenDark
+                    )
+                    if (isLoadingCommunity) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(16.dp),
+                            strokeWidth = 2.dp,
+                            color = EiseniaGreen
+                        )
+                    }
+                }
+
+                Spacer(Modifier.height(16.dp))
+
+                val stats = communityRatings
+                if (stats == null || stats.total == 0) {
+                    Text(
+                        text = stringResource(R.string.rt_community_empty),
+                        fontSize = 13.sp,
+                        color = EiseniaGray,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(vertical = 12.dp)
+                    )
+                } else {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(
+                                text = String.format("%.1f", stats.average),
+                                fontSize = 36.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = EiseniaGreenDark
+                            )
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                for (i in 1..5) {
+                                    val filled = i <= kotlin.math.round(stats.average).toInt()
+                                    Icon(
+                                        imageVector = if (filled) Icons.Filled.Star else Icons.Outlined.StarOutline,
+                                        contentDescription = null,
+                                        tint = if (filled) Color(0xFFF5B041) else EiseniaGray.copy(alpha = 0.4f),
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
+                            }
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                text = if (stats.total == 1) {
+                                    stringResource(R.string.rt_community_total_single)
+                                } else {
+                                    stringResource(R.string.rt_community_total, stats.total)
+                                },
+                                fontSize = 11.sp,
+                                color = EiseniaGray
+                            )
+                        }
+
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            for (star in 5 downTo 1) {
+                                val count = stats.counts[star] ?: 0
+                                val fraction = if (stats.total > 0) count.toFloat() / stats.total else 0f
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text(
+                                        text = "$star★",
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Medium,
+                                        color = EiseniaGray,
+                                        modifier = Modifier.width(24.dp)
+                                    )
+                                    Box(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .height(8.dp)
+                                            .clip(CircleShape)
+                                            .background(EiseniaField)
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxHeight()
+                                                .fillMaxWidth(fraction)
+                                                .clip(CircleShape)
+                                                .background(Color(0xFFF5B041))
+                                        )
+                                    }
+                                    Text(
+                                        text = "$count",
+                                        fontSize = 11.sp,
+                                        color = EiseniaGray,
+                                        textAlign = TextAlign.End,
+                                        modifier = Modifier.width(24.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
             }
 
             Spacer(Modifier.height(24.dp))

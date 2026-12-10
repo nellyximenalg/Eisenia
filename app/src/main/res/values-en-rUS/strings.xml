@@ -1095,6 +1095,10 @@
     <string name="rt_survey_btn">Open full survey</string>
     <string name="rt_err_no_url">Survey link is not configured yet</string>
     <string name="rt_err_browser">Could not open the browser</string>
+    <string name="rt_community_title">Community feedback</string>
+    <string name="rt_community_empty">No community ratings yet. Be the first to rate!</string>
+    <string name="rt_community_total">%1$d total ratings</string>
+    <string name="rt_community_total_single">1 total rating</string>
 
     <!-- Ayuda y contacto: llamada, web, WhatsApp y mensajes -->
     <string name="pf_chat_prefill">Hi, I need help with the Eisenia app.</string>

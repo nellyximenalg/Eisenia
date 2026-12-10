@@ -1095,6 +1095,10 @@
     <string name="rt_survey_btn">Abrir pesquisa completa</string>
     <string name="rt_err_no_url">O link da pesquisa ainda não foi configurado</string>
     <string name="rt_err_browser">Não foi possível abrir o navegador</string>
+    <string name="rt_community_title">Opinião da comunidade</string>
+    <string name="rt_community_empty">Ainda não há avaliações da comunidade. Seja o primeiro a avaliar!</string>
+    <string name="rt_community_total">%1$d avaliações no total</string>
+    <string name="rt_community_total_single">1 avaliação no total</string>
 
     <!-- Ayuda y contacto: llamada, web, WhatsApp y mensajes -->
     <string name="pf_chat_prefill">Olá, preciso de ajuda com o app Eisenia.</string>
