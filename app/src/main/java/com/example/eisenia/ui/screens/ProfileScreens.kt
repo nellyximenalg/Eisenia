@@ -922,7 +922,7 @@ private fun AchievementsLandscape(tab: Int, onTab: (Int) -> Unit, onBack: () -> 
         // Panel izquierdo: nivel y avance general
         Column(
             Modifier.width(210.dp).fillMaxHeight().clip(RoundedCornerShape(24.dp))
-                .background(Brush.verticalGradient(listOf(EiseniaGreen, EiseniaGreenDark)))
+                .background(Brush.verticalGradient(listOf(EiseniaGreen, EiseniaGreenDeep)))
                 .verticalScroll(rememberScrollState()).padding(14.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -1099,7 +1099,7 @@ private fun AchievementSummary() {
     val total = AchievementStore.all.size
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
-            .background(Brush.linearGradient(listOf(EiseniaGreen, EiseniaGreenDark))).padding(20.dp)
+            .background(Brush.linearGradient(listOf(EiseniaGreen, EiseniaGreenDeep))).padding(20.dp)
     ) {
         Text(stringResource(R.string.pf_points_earned), fontSize = 11.sp, color = Color.White.copy(alpha = 0.7f))
         Text("${AchievementStore.ecoPoints}", fontSize = 32.sp, fontWeight = FontWeight.Bold, color = Color.White)

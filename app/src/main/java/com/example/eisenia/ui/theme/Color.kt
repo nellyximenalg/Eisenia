@@ -21,7 +21,8 @@ private val isDark: Boolean get() = AppSettings.darkMode
 val EiseniaSalmon = Color(0xFFE8907F)
 
 val EiseniaGreen: Color get() = if (isDark) Color(0xFF4F9A5C) else Color(0xFF2D5233)
-val EiseniaGreenDark: Color get() = if (isDark) Color(0xFF1F4026) else Color(0xFF1B3A1F)
+val EiseniaGreenDark: Color get() = if (isDark) Color(0xFF8CCB98) else Color(0xFF1B3A1F)
+val EiseniaGreenDeep: Color get() = if (isDark) Color(0xFF1F4026) else Color(0xFF1B3A1F)
 val EiseniaGreenLight: Color get() = if (isDark) Color(0xFF1F3325) else Color(0xFFEAF5EA)
 val EiseniaBrown: Color get() = if (isDark) Color(0xFFF1E6DF) else Color(0xFF4A2C20)
 val EiseniaGray: Color get() = if (isDark) Color(0xFF9AA3AE) else Color(0xFF6B7280)

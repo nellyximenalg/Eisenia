@@ -182,7 +182,7 @@ private fun LogSummaryCard() {
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(24.dp))
-            .background(Brush.linearGradient(listOf(EiseniaGreen, EiseniaGreenDark)))
+            .background(Brush.linearGradient(listOf(EiseniaGreen, EiseniaGreenDeep)))
             .padding(20.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
