@@ -41,7 +41,17 @@ fun categoryLabel(category: String): String = categoryRes(category)?.let { strin
 fun displayAuthor(author: String): String = if (author == "tú") stringResource(R.string.cm_you) else author
 
 @Composable
-fun displayWhen(label: String): String = if (label == "ahora") stringResource(R.string.cm_now) else label
+fun displayWhen(label: String): String {
+    if (label == "ahora") return stringResource(R.string.cm_now)
+    if (label == "ayer") return stringResource(R.string.cm_yesterday)
+    val m = Regex("""hace (\d+) (min|h|horas?|d|días?)""").matchEntire(label) ?: return label
+    val n = m.groupValues[1].toInt()
+    return when (m.groupValues[2]) {
+        "min" -> stringResource(R.string.cm_ago_min, n)
+        "h", "hora", "horas" -> stringResource(R.string.cm_ago_hours, n)
+        else -> stringResource(R.string.cm_ago_days, n)
+    }
+}
 
 data class CommunityPost(
     val id: String,

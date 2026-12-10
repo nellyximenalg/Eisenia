@@ -1102,4 +1102,9 @@
     <string name="pf_msg_sent">¡Mensaje enviado! Te responderemos pronto.</string>
     <string name="pf_msg_queued">Sin conexión: tu mensaje se enviará cuando vuelvas a tener internet.</string>
     <string name="pf_msg_error">No se pudo enviar el mensaje. Inténtalo de nuevo.</string>
+
+    <string name="cm_yesterday">ayer</string>
+    <string name="cm_ago_min">hace %1$d min</string>
+    <string name="cm_ago_hours">hace %1$d h</string>
+    <string name="cm_ago_days">hace %1$d d</string>
 </resources>

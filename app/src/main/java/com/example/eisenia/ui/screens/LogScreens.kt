@@ -251,15 +251,17 @@ private fun CompostaFilter(selectedId: String?, onSelect: (String?) -> Unit) {
             Icon(Icons.Filled.ArrowDropDown, null, tint = EiseniaGray)
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.lg_all_composts)) },
-                onClick = { onSelect(null); open = false }
-            )
-            CompostStore.all.forEach { c ->
+            ProvideAppLocale {
                 DropdownMenuItem(
-                    text = { Text(c.name) },
-                    onClick = { onSelect(c.id); open = false }
+                    text = { Text(stringResource(R.string.lg_all_composts)) },
+                    onClick = { onSelect(null); open = false }
                 )
+                CompostStore.all.forEach { c ->
+                    DropdownMenuItem(
+                        text = { Text(c.name) },
+                        onClick = { onSelect(c.id); open = false }
+                    )
+                }
             }
         }
     }

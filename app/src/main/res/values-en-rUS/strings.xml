@@ -1102,4 +1102,9 @@
     <string name="pf_msg_sent">Message sent! We\'ll get back to you soon.</string>
     <string name="pf_msg_queued">No connection: your message will be sent when you\'re back online.</string>
     <string name="pf_msg_error">The message couldn\'t be sent. Please try again.</string>
+
+    <string name="cm_yesterday">yesterday</string>
+    <string name="cm_ago_min">%1$d min ago</string>
+    <string name="cm_ago_hours">%1$d h ago</string>
+    <string name="cm_ago_days">%1$d d ago</string>
 </resources>

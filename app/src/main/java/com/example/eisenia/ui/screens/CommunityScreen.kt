@@ -246,15 +246,17 @@ private fun FilterButton(tags: List<String>, selected: String?, onSelect: (Strin
             )
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.cm_all)) },
-                onClick = { onSelect(null); open = false }
-            )
-            tags.forEach { tag ->
+            ProvideAppLocale {
                 DropdownMenuItem(
-                    text = { Text(categoryLabel(tag)) },
-                    onClick = { onSelect(tag); open = false }
+                    text = { Text(stringResource(R.string.cm_all)) },
+                    onClick = { onSelect(null); open = false }
                 )
+                tags.forEach { tag ->
+                    DropdownMenuItem(
+                        text = { Text(categoryLabel(tag)) },
+                        onClick = { onSelect(tag); open = false }
+                    )
+                }
             }
         }
     }
@@ -451,67 +453,69 @@ private fun NewPostSheet(
         sheetState = sheetState,
         containerColor = EiseniaSurface
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .imePadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
-                .padding(bottom = 20.dp)
-        ) {
-            Text(stringResource(R.string.cm_new_thread), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
-            Text(stringResource(R.string.cm_in_section, stringResource(section.labelRes)), fontSize = 13.sp, color = EiseniaGray)
-
-            Spacer(Modifier.height(18.dp))
-            Text(stringResource(R.string.cm_category_label), fontSize = 11.sp, color = EiseniaBrown, letterSpacing = 1.sp)
-            Spacer(Modifier.height(8.dp))
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+        ProvideAppLocale {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .imePadding()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 20.dp)
             ) {
-                section.categories.forEach { cat ->
-                    CategoryChip(categoryLabel(cat), selected = cat == category) { category = cat }
+                Text(stringResource(R.string.cm_new_thread), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = EiseniaBrown)
+                Text(stringResource(R.string.cm_in_section, stringResource(section.labelRes)), fontSize = 13.sp, color = EiseniaGray)
+
+                Spacer(Modifier.height(18.dp))
+                Text(stringResource(R.string.cm_category_label), fontSize = 11.sp, color = EiseniaBrown, letterSpacing = 1.sp)
+                Spacer(Modifier.height(8.dp))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    section.categories.forEach { cat ->
+                        CategoryChip(categoryLabel(cat), selected = cat == category) { category = cat }
+                    }
                 }
-            }
-            if (category == null) {
-                Spacer(Modifier.height(6.dp))
-                Text(stringResource(R.string.cm_pick_category), fontSize = 11.sp, color = EiseniaSalmon)
-            }
+                if (category == null) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(stringResource(R.string.cm_pick_category), fontSize = 11.sp, color = EiseniaSalmon)
+                }
 
-            Spacer(Modifier.height(16.dp))
-            TextField(
-                value = title,
-                onValueChange = { title = it },
-                placeholder = { Text(stringResource(R.string.cm_hint_title), color = EiseniaGray) },
-                singleLine = true,
-                shape = RoundedCornerShape(16.dp),
-                colors = fieldColors,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                modifier = Modifier.fillMaxWidth()
-            )
-            Spacer(Modifier.height(10.dp))
-            TextField(
-                value = body,
-                onValueChange = { body = it },
-                placeholder = { Text(stringResource(R.string.cm_hint_body), color = EiseniaGray) },
-                minLines = 4,
-                maxLines = 8,
-                shape = RoundedCornerShape(16.dp),
-                colors = fieldColors,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(Modifier.height(20.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlineButton(stringResource(R.string.lg_cancel), onClick = onDismiss, modifier = Modifier.weight(1f))
-                PrimaryButton(
-                    stringResource(R.string.cm_publish),
-                    onClick = { category?.let { onPublish(it, title.trim(), body.trim()) } },
-                    enabled = canPublish,
-                    modifier = Modifier.weight(1f)
+                Spacer(Modifier.height(16.dp))
+                TextField(
+                    value = title,
+                    onValueChange = { title = it },
+                    placeholder = { Text(stringResource(R.string.cm_hint_title), color = EiseniaGray) },
+                    singleLine = true,
+                    shape = RoundedCornerShape(16.dp),
+                    colors = fieldColors,
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                    modifier = Modifier.fillMaxWidth()
                 )
+                Spacer(Modifier.height(10.dp))
+                TextField(
+                    value = body,
+                    onValueChange = { body = it },
+                    placeholder = { Text(stringResource(R.string.cm_hint_body), color = EiseniaGray) },
+                    minLines = 4,
+                    maxLines = 8,
+                    shape = RoundedCornerShape(16.dp),
+                    colors = fieldColors,
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(Modifier.height(20.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OutlineButton(stringResource(R.string.lg_cancel), onClick = onDismiss, modifier = Modifier.weight(1f))
+                    PrimaryButton(
+                        stringResource(R.string.cm_publish),
+                        onClick = { category?.let { onPublish(it, title.trim(), body.trim()) } },
+                        enabled = canPublish,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
         }
     }

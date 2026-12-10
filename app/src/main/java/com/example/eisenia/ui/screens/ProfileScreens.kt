@@ -451,7 +451,7 @@ fun PersonalInfoScreen(onBack: () -> Unit) {
 }
 
 // ═════════════════════════ 3. SEGURIDAD ═════════════════════════
-// Aquí vive TODO lo de contraseña / acceso / eliminar cuenta (antes estaba en 3 lugares).
+// Aquí vive TODO lo de contraseña / acceso / eliminar cuenta (antes estaba en 3 lugares)
 
 @Composable
 fun SecurityScreen(
